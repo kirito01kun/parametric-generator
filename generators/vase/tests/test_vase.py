@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 
 from generators.vase.generator import GENERATOR, VaseParams
+from parametric_generator.build_volume import safe_size
 from parametric_generator.validate import has_errors, measure_wall_thickness, validate
 
 PRESETS = json.loads((Path(__file__).parents[1] / "presets.json").read_text())
@@ -12,8 +13,9 @@ PRESETS = json.loads((Path(__file__).parents[1] / "presets.json").read_text())
 
 @pytest.mark.parametrize("name", sorted(PRESETS))
 def test_presets_build_valid_meshes(name):
-    mesh = GENERATOR.build(VaseParams(**PRESETS[name]))
-    assert not has_errors(validate(mesh)), validate(mesh)
+    params = VaseParams(**PRESETS[name])
+    issues = validate(GENERATOR.build(params), build_volume=safe_size(params.build_volume))
+    assert not has_errors(issues), issues
 
 
 def test_default_dimensions():
@@ -41,8 +43,8 @@ def test_too_narrow_is_rejected_with_clear_message():
 
 @pytest.mark.parametrize("name", sorted(PRESETS))
 def test_presets_have_no_warnings(name):
-    mesh = GENERATOR.build(VaseParams(**PRESETS[name]))
-    assert validate(mesh) == []
+    params = VaseParams(**PRESETS[name])
+    assert validate(GENERATOR.build(params), build_volume=safe_size(params.build_volume)) == []
 
 
 def test_thin_wall_limit_is_enforced_when_the_wall_is_below_it():

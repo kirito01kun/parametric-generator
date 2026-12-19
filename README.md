@@ -186,19 +186,19 @@ Inner surface: outer offset inward by `wall_mm` (with a solid floor of `floor_mm
 
 **Shape**
 - `height_mm`, `base_radius_mm`, `neck_radius_mm`, `lip_radius_mm`
-- `profile_points`: 4–8 control points (z, radius) → smooth spline (UI: draggable curve editor later; sliders first)
-- `profile_preset`: bulb, cylinder, amphora, bottle, tapered, hourglass
+- `profile` (named shapes: bulb, cylinder, amphora, bottle, tapered, hourglass) or `custom`
+- `profile_points`: 4–8 control points (height as a fraction of the vase, radius in mm) → smooth monotone cubic, used when `profile` is `custom`; the app has a draggable curve editor for it (M10)
 
 **Structure**
 - `wall_mm`, `floor_mm`, `lip_thickness_mm`
-- `sides`: 0 = round, 3–12 = polygonal cross-section
+- `cross_section`: round, or 3 to 12 sides (a dropdown rather than a `sides` number, so the form never offers 1 or 2)
 - `corner_radius_mm` (rounds polygon corners)
 
 **Surface effects** (all optional, stackable)
 - `twist_deg_total` (twist along height)
 - `ribs`: count, depth, `rib_profile` (round / sharp / sine)
-- `waves`: horizontal ripples, amplitude, frequency, phase
-- `fluting`: vertical grooves, count, depth
+- `waves`: horizontal ripples (`wave_amplitude_mm`, `wave_count`, `wave_phase_deg`)
+- `fluting`: vertical grooves (`flutes`, `flute_depth_mm`), cut inwards with flat lands between them
 - `voronoi/cell texture` (later)
 
 **Print options**
@@ -356,9 +356,9 @@ Each milestone is small, shippable, and reviewable on its own.
 | **M5** ✅ | Schema-driven form | Sliders/inputs auto-built from JSON Schema (number, integer, enum, boolean), reset to defaults, range clamping |
 | **M6** ✅ | 3D preview | Live mesh in viewport, orbit controls, grid, scale indicator |
 | **M7** ✅ | Export + validation panel | Download STL (refused on errors), checks panel with errors, warnings and measurements, views image (collage) with dimensions |
-| **M8** | Vase modulations | Twist, ribs, waves, fluting, polygonal sides (one PR each) |
+| **M8** ✅ | Vase modulations | Twist, ribs, waves (ripples), fluting, polygonal cross-sections with rounded corners; vase v0.3.0 with eight new presets |
 | **M9** | Presets + gallery | Preset picker, sellable preset pack, rendered previews |
-| **M10** | Profile curve editor | Drag control points to shape the vase |
+| **M10** ✅ | Profile curve editor | Drag control points to shape the vase; `custom` profile (vase v0.4.0), `show_when` for fields that only apply to some choices |
 | **M11** | Second generator | Proves the plugin model (e.g. ornament or lamp shade) |
 | **M12** | Selling toolkit | Batch export of size variants, listing images, license template |
 
@@ -391,7 +391,7 @@ Each milestone is small, shippable, and reviewable on its own.
 
 ## 14. Getting started
 
-Current state: **M0, M1, M3, M4, M5, M6 and M7 are done** (scaffold, core contract and validation, empty UI shell, generator list from the API, settings form, live 3D preview, checks panel and export) and **M2 is done** (vase generator with six profiles and nine presets, CLI, tests; test prints still pending).
+Current state: **M0, M1, M3, M4, M5, M6, M7, M8 and M10 are done** (scaffold, core contract and validation, empty UI shell, generator list from the API, settings form, live 3D preview, checks panel and export, profile curve editor) and **M2 is done** (vase generator with six profiles, polygon cross-sections, ribs, flutes, ripples, a custom profile curve and nineteen presets, CLI, tests; test prints still pending).
 The UI lists generators, builds the settings form from the schema, and shows a live 3D preview that updates as you change the settings (orbit with the mouse, 10 mm grid, print bed outline, model size). The Checks section shows errors, warnings and measurements, **Export STL** downloads the file, and **Download views (PNG)** saves an image of the model from every direction with its measurements.
 
 ```bash
@@ -429,4 +429,4 @@ The sidebar lists the generators the API finds in `generators/`. API docs: http:
 
 ## 15. Next step
 
-Test-print the vase presets (M2 definition of done), and look at their views images and checks. Then **M8**: more vase effects (waves, fluting, polygonal sides), one per pull request, or **M9** (preset picker and gallery).
+Test-print the vase presets (M2 definition of done), and look at their views images and checks. Then **M9** (preset picker and gallery), which is also the way to see the new presets in the app, or **M11** (a second generator).

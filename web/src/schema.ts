@@ -1,5 +1,6 @@
 // Turns a generator's JSON Schema (from GET /api/generators/{id}/schema) into form fields.
-// Pure functions, no React: easy to test. Supported: number, integer, string with enum, boolean.
+// Pure functions, no React: easy to test. Supported: number, integer, string with enum, boolean, and the
+// profile curve (an array of [height, radius] points with widget "profile_curve").
 
 export type SchemaProperty = {
   type?: string;
@@ -9,6 +10,14 @@ export type SchemaProperty = {
   minimum?: number;
   maximum?: number;
   enum?: unknown[];
+  // profile curve (see generators/vase)
+  items?: { prefixItems?: SchemaProperty[] };
+  minItems?: number;
+  maxItems?: number;
+  widget?: string;
+  scale_key?: string;
+  // show the field only while other fields have one of these values: {"profile": ["custom"]}
+  show_when?: Record<string, unknown>;
 };
 
 export type ParamSchema = {
@@ -16,10 +25,13 @@ export type ParamSchema = {
   properties?: Record<string, SchemaProperty>;
 };
 
-export type Value = number | string | boolean;
+/** Control points of a profile curve: [height as a fraction 0..1, radius in mm] */
+export type Points = number[][];
+export type Value = number | string | boolean | Points;
 export type Values = Record<string, Value>;
 
-type Base = { key: string; label: string; hint: string };
+type ShowWhen = Record<string, string[]>;
+type Base = { key: string; label: string; hint: string; showWhen: ShowWhen | null };
 
 export type NumberField = Base & {
   kind: "number";
@@ -32,8 +44,17 @@ export type NumberField = Base & {
 };
 export type ChoiceField = Base & { kind: "choice"; options: string[]; def: string };
 export type ToggleField = Base & { kind: "toggle"; def: boolean };
+export type CurveField = Base & {
+  kind: "curve";
+  def: Points;
+  minPoints: number;
+  maxPoints: number;
+  rMin: number; // radius limits in mm
+  rMax: number;
+  scaleKey: string | null; // the parameter (height_mm) the 0..1 height is a fraction of, for labels
+};
 export type UnsupportedField = Base & { kind: "unsupported" };
-export type Field = NumberField | ChoiceField | ToggleField | UnsupportedField;
+export type Field = NumberField | ChoiceField | ToggleField | CurveField | UnsupportedField;
 
 const UNITS: Record<string, string> = { mm: "mm", deg: "°", pct: "%", s: "s", g: "g" };
 
@@ -90,8 +111,40 @@ export function clampValues(fields: Field[], values: Values): Values {
   for (const f of fields) {
     const v = out[f.key];
     if (f.kind === "number" && typeof v === "number") out[f.key] = clampNumber(v, f);
+    if (f.kind === "curve" && Array.isArray(v)) {
+      out[f.key] = v.map(([t, r]) => [t, Math.min(f.rMax, Math.max(f.rMin, r))]);
+    }
   }
   return out;
+}
+
+/** False while a field is hidden by its `show_when` (for example the curve while the profile is not "custom"). */
+export function isVisible(field: Field, values: Values): boolean {
+  if (field.showWhen === null) return true;
+  return Object.entries(field.showWhen).every(([key, allowed]) => {
+    const current = values[key];
+    return typeof current !== "string" || allowed.includes(current);
+  });
+}
+
+function parseShowWhen(raw: unknown): ShowWhen | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const out: ShowWhen = {};
+  for (const [key, allowed] of Object.entries(raw)) {
+    if (!Array.isArray(allowed) || !allowed.every((a) => typeof a === "string")) return null;
+    out[key] = allowed as string[];
+  }
+  return Object.keys(out).length > 0 ? out : null;
+}
+
+function isPoints(value: unknown): value is Points {
+  return Array.isArray(value) && value.every((p) => Array.isArray(p) && p.length === 2 && p.every((n) => typeof n === "number"));
+}
+
+/** Numbers, text and switches compare directly; point lists compare by content. */
+export function sameValue(a: Value | undefined, b: Value | undefined): boolean {
+  if (typeof a === "object" || typeof b === "object") return JSON.stringify(a) === JSON.stringify(b);
+  return a === b;
 }
 
 export function isInRange(value: number, field: Pick<NumberField, "min" | "max">): boolean {
@@ -102,7 +155,7 @@ export function fieldsFromSchema(schema: ParamSchema): Field[] {
   return Object.entries(schema.properties ?? {}).map(([key, prop]): Field => {
     const { label, unit } = labelFor(key);
     const hint = prop.description ?? "";
-    const base = { key, label, hint };
+    const base = { key, label, hint, showWhen: parseShowWhen(prop.show_when) };
 
     if (Array.isArray(prop.enum) && prop.enum.every((o) => typeof o === "string")) {
       const options = prop.enum as string[];
@@ -120,6 +173,21 @@ export function fieldsFromSchema(schema: ParamSchema): Field[] {
       const def = typeof prop.default === "number" ? prop.default : fallback;
       return { ...base, kind: "number", unit, min, max, step: stepFor(min, max, integer), integer, def };
     }
+    if (prop.type === "array" && prop.widget === "profile_curve") {
+      const [height, radius] = prop.items?.prefixItems ?? [];
+      if (isPoints(prop.default) && typeof radius?.minimum === "number" && typeof radius?.maximum === "number" && height) {
+        return {
+          ...base,
+          kind: "curve",
+          def: prop.default,
+          minPoints: prop.minItems ?? 2,
+          maxPoints: prop.maxItems ?? 8,
+          rMin: radius.minimum,
+          rMax: radius.maximum,
+          scaleKey: typeof prop.scale_key === "string" ? prop.scale_key : null,
+        };
+      }
+    }
     return { ...base, kind: "unsupported" };
   });
 }
@@ -131,5 +199,5 @@ export function defaultValues(fields: Field[]): Values {
 }
 
 export function isDefault(fields: Field[], values: Values): boolean {
-  return fields.every((f) => f.kind === "unsupported" || values[f.key] === f.def);
+  return fields.every((f) => f.kind === "unsupported" || sameValue(values[f.key], f.def));
 }

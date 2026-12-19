@@ -606,3 +606,125 @@ code {
 .export__notice--error {
   color: var(--bad);
 }
+
+/* Profile curve editor */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.curve__actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.curve__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: var(--space-2);
+  touch-action: none;
+  user-select: none;
+}
+
+.curve__bg {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+
+.curve__grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.curve__base,
+.curve__axis {
+  stroke: var(--ink-soft);
+  stroke-width: 1;
+}
+
+.curve__axis {
+  stroke-dasharray: 4 3;
+}
+
+.curve__tick {
+  fill: var(--ink-soft);
+  font-family: var(--font-code);
+  font-size: 9px;
+}
+
+.curve__shape {
+  fill: var(--pen);
+  fill-opacity: 0.12;
+  stroke: var(--pen);
+  stroke-width: 1.5;
+}
+
+.curve__mirror {
+  fill: var(--pen);
+  fill-opacity: 0.35;
+}
+
+.curve__handle {
+  cursor: grab;
+  outline: none;
+}
+
+.curve__handle:active {
+  cursor: grabbing;
+}
+
+.curve__hit {
+  fill: transparent;
+}
+
+.curve__dot {
+  fill: var(--surface);
+  stroke: var(--pen);
+  stroke-width: 2;
+}
+
+.curve__handle--selected .curve__dot,
+.curve__handle:hover .curve__dot {
+  fill: var(--pen);
+}
+
+.curve__handle:focus-visible .curve__hit {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-dasharray: 3 2;
+}
+
+.curve__table {
+  width: 100%;
+  margin-top: var(--space-2);
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.curve__table th,
+.curve__table td {
+  padding: 2px var(--space-1);
+  text-align: left;
+  font-weight: 400;
+  border-bottom: 1px solid var(--line);
+}
+
+.curve__table thead th {
+  color: var(--ink-soft);
+}
+
+.curve__row--selected {
+  background: var(--bg);
+}
+
+.curve__input {
+  width: 4.5em;
+}

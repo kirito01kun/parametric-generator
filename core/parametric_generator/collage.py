@@ -1,6 +1,6 @@
 """A picture of a model from every direction, with its measurements (for checking and for listings).
 
-    png = render_collage(mesh, title="Vase Maker  v0.2.0", subtitle="height_mm=80 ...", report=report)
+    png = render_collage(mesh, title="Vase Maker  v0.3.0", subtitle="height_mm=80 ...", report=report)
 
 One PNG with an isometric view, the six straight-on views (front, right, back, left, top, bottom)
 and a measurements table. The straight-on views share one scale and carry dimension lines for the

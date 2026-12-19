@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from "react";
+import CurveEditor from "./CurveEditor";
 import {
   clampNumber, formatNumber, isInRange, parseNumber,
   type ChoiceField, type Field, type NumberField, type ToggleField, type Value,
@@ -128,9 +129,15 @@ function ToggleInput({ field, value, onChange }: FieldProps<ToggleField>) {
   );
 }
 
-type Props = { field: Field; value: Value | undefined; onChange: (value: Value) => void };
+type Props = {
+  field: Field;
+  value: Value | undefined;
+  /** For the curve editor: what a height of 1 stands for, in mm (the value of the field's scale_key). */
+  scale?: number;
+  onChange: (value: Value) => void;
+};
 
-export default function ParameterField({ field, value, onChange }: Props) {
+export default function ParameterField({ field, value, scale, onChange }: Props) {
   switch (field.kind) {
     case "number":
       return <NumberInput field={field} value={value} onChange={onChange} />;
@@ -138,6 +145,8 @@ export default function ParameterField({ field, value, onChange }: Props) {
       return <ChoiceInput field={field} value={value} onChange={onChange} />;
     case "toggle":
       return <ToggleInput field={field} value={value} onChange={onChange} />;
+    case "curve":
+      return <CurveEditor field={field} value={value} scale={scale} onChange={onChange} />;
     default:
       return (
         <p className="param__hint">

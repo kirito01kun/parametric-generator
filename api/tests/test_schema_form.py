@@ -22,5 +22,12 @@ def test_schema_can_be_rendered_as_a_form(generator_id):
         elif prop["type"] in ("number", "integer"):
             assert "minimum" in prop and "maximum" in prop, f"{where}: sliders need minimum and maximum"
             assert prop["minimum"] <= prop["default"] <= prop["maximum"], f"{where}: default out of range"
+        elif prop["type"] == "array":
+            assert prop.get("widget") == "profile_curve", f"{where}: only the profile curve editor is supported"
+            point = prop["items"]["prefixItems"]
+            assert len(point) == 2 and all("minimum" in p and "maximum" in p for p in point), where
+            assert prop["minItems"] <= len(prop["default"]) <= prop["maxItems"], where
+            for t, r in prop["default"]:
+                assert point[0]["minimum"] <= t <= point[0]["maximum"] and point[1]["minimum"] <= r <= point[1]["maximum"]
         else:
             assert prop["type"] == "boolean", f"{where}: unsupported type {prop['type']}"

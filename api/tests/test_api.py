@@ -8,7 +8,7 @@ client = TestClient(app)
 def test_lists_the_vase():
     res = client.get("/api/generators")
     assert res.status_code == 200
-    assert {"id": "vase", "name": "Vase Maker", "version": "0.2.0"} in res.json()
+    assert {"id": "vase", "name": "Vase Maker", "version": "0.4.0"} in res.json()
 
 
 def test_schema_has_parameters_with_limits():
@@ -23,6 +23,23 @@ def test_schema_limits_follow_the_build_volume():
 
     assert limits("tall") == (170, 45, 45)
     assert limits("wide") == (90, 70, 70)
+
+
+def test_schema_limits_the_radius_of_every_profile_point_to_the_build_volume():
+    def point_max(volume):
+        prop = client.get(f"/api/generators/vase/schema?build_volume={volume}").json()["properties"]["profile_points"]
+        return prop["items"]["prefixItems"][1]["maximum"], max(r for _, r in prop["default"])
+
+    assert point_max("tall") == (45, 41.5)
+    assert point_max("wide")[0] == 70
+
+
+def test_preview_builds_a_custom_profile():
+    points = [[0, 30], [0.3, 40], [0.7, 25], [1, 30]]
+    res = client.post("/api/generators/vase/preview", json={"profile": "custom", "profile_points": points})
+    assert res.status_code == 200
+    res = client.post("/api/generators/vase/preview", json={"profile": "custom", "profile_points": points[:3]})
+    assert res.status_code == 422
 
 
 def test_schema_offers_both_build_volumes_and_defaults_to_tall():

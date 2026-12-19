@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  clampNumber, clampValues, decimalsOf, defaultValues, fieldsFromSchema, formatNumber, isDefault, isInRange,
-  labelFor, parseNumber, stepFor, type NumberField, type ParamSchema,
+  clampNumber, clampValues, decimalsOf, defaultValues, fieldsFromSchema, formatNumber, isDefault, isInRange, isVisible,
+  labelFor, parseNumber, sameValue, stepFor, type CurveField, type NumberField, type ParamSchema,
 } from "./schema";
 
 const schema: ParamSchema = {
@@ -122,5 +122,81 @@ describe("clampValues", () => {
     const values = { height_mm: 150 };
     clampValues(fields, values);
     expect(values.height_mm).toBe(150);
+  });
+});
+
+const curveSchema: ParamSchema = {
+  properties: {
+    profile: { type: "string", enum: ["bulb", "custom"], default: "bulb", description: "Silhouette" },
+    base_radius_mm: { type: "number", default: 35, minimum: 15, maximum: 45, show_when: { profile: ["bulb"] } },
+    profile_points: {
+      type: "array",
+      widget: "profile_curve",
+      scale_key: "height_mm",
+      show_when: { profile: ["custom"] },
+      minItems: 4,
+      maxItems: 8,
+      default: [[0, 35], [0.5, 40], [0.75, 30], [1, 22]],
+      description: "Profile curve",
+      items: { prefixItems: [{ type: "number", minimum: 0, maximum: 1 }, { type: "number", minimum: 10, maximum: 45 }] },
+    },
+  },
+};
+const curveFields = fieldsFromSchema(curveSchema);
+const curve = curveFields.find((f) => f.key === "profile_points") as CurveField;
+
+describe("the profile curve field", () => {
+  it("is read from the schema", () => {
+    expect(curve.kind).toBe("curve");
+    expect(curve.def).toEqual([[0, 35], [0.5, 40], [0.75, 30], [1, 22]]);
+    expect([curve.minPoints, curve.maxPoints, curve.rMin, curve.rMax]).toEqual([4, 8, 10, 45]);
+    expect(curve.scaleKey).toBe("height_mm");
+  });
+
+  it("falls back to unsupported when the schema is incomplete", () => {
+    const broken = fieldsFromSchema({ properties: { p: { type: "array", widget: "profile_curve", default: [[0, 1]] } } });
+    expect(broken[0].kind).toBe("unsupported");
+  });
+
+  it("has the default points as its default value", () => {
+    expect(defaultValues(curveFields).profile_points).toEqual(curve.def);
+    expect(isDefault(curveFields, defaultValues(curveFields))).toBe(true);
+  });
+
+  it("is not at its default once a point moved (compared by content)", () => {
+    const values = { ...defaultValues(curveFields), profile_points: [[0, 35], [0.5, 41], [0.75, 30], [1, 22]] };
+    expect(isDefault(curveFields, values)).toBe(false);
+    expect(sameValue([[0, 1]], [[0, 1]])).toBe(true);
+    expect(sameValue([[0, 1]], [[0, 2]])).toBe(false);
+  });
+
+  it("is pulled inside a lower radius limit", () => {
+    const lower = fieldsFromSchema({
+      properties: { profile_points: { ...curveSchema.properties!.profile_points, items: { prefixItems: [{ type: "number", minimum: 0, maximum: 1 }, { type: "number", minimum: 10, maximum: 38 }] } } },
+    });
+    const clamped = clampValues(lower, { profile_points: [[0, 35], [0.5, 40], [1, 22]] });
+    expect(clamped.profile_points).toEqual([[0, 35], [0.5, 38], [1, 22]]);
+  });
+});
+
+describe("show_when", () => {
+  const visible = (key: string, profile: string) =>
+    isVisible(curveFields.find((f) => f.key === key)!, { profile });
+
+  it("hides a field while the controlling value is not in its list", () => {
+    expect(visible("profile_points", "bulb")).toBe(false);
+    expect(visible("profile_points", "custom")).toBe(true);
+    expect(visible("base_radius_mm", "bulb")).toBe(true);
+    expect(visible("base_radius_mm", "custom")).toBe(false);
+  });
+
+  it("shows fields that have no rule, and everything before the values are loaded", () => {
+    expect(isVisible(curveFields[0], { profile: "custom" })).toBe(true);
+    expect(isVisible(curve, {})).toBe(true);
+  });
+
+  it("ignores a rule it cannot read", () => {
+    const f = fieldsFromSchema({ properties: { x: { type: "number", default: 1, show_when: { a: "b" } } } })[0];
+    expect(f.showWhen).toBeNull();
   });
 });

@@ -9,7 +9,7 @@ decoration type is a *generator* plugin. The web UI is built from each generator
 parameter schema, so adding a generator never needs UI code.
 
 ## Current state
-M0 (scaffold), M5 (schema-driven settings form), M1 (core contract and validation), M3 (empty UI shell), M6 (live 3D preview) and M7 (checks panel and export) are done. M2 (vase v0.2 with six profiles and nine presets) is done:
+M0 (scaffold), M5 (schema-driven settings form), M1 (core contract and validation), M3 (empty UI shell), M6 (live 3D preview) and M7 (checks panel and export), M8 (vase modulations: polygon cross-sections, flutes, ripples) and M10 (profile curve editor) are done. M2 (vase v0.2 with six profiles and nine presets) is done:
 `core/parametric_generator/` (contract, registry, validate, export), `generators/vase/`,
 `cli/main.py` and tests. `validate()` checks watertightness, degenerate faces, bed contact, wall thickness and overhangs
 (see README section 5); the wall and overhang limits can be set per call. `api/main.py` (FastAPI) lists generators, schemas and presets, and the UI sidebar shows them (M4).
@@ -50,8 +50,8 @@ Create `generators/<id>/` with `__init__.py`, `generator.py` (exposes `GENERATOR
 - A passing build (`make web-build` for UI changes)
 
 ## UI conventions
-- The settings form is built only from the generator's JSON Schema (`web/src/schema.ts`). Supported: number/integer (with `minimum` and `maximum`), string `enum`, boolean; every property needs a `default` and a `description`. `api/tests/test_schema_form.py` checks this for every generator, so a new generator never needs UI code.
-- Components live in `web/src/components/`, one per file.
+- The settings form is built only from the generator's JSON Schema (`web/src/schema.ts`). Supported: number/integer (with `minimum` and `maximum`), string `enum`, boolean, and the profile curve (an array of `[height, radius]` points with `json_schema_extra={"widget": "profile_curve", ...}`, see `docs/decisions/0004-profile-curve-editor.md`); every property needs a `default` and a `description`. `json_schema_extra={"show_when": {"profile": ["custom"]}}` shows a field only while another field has one of those values. `api/tests/test_schema_form.py` checks this for every generator, so a new generator never needs UI code.
+- Components live in `web/src/components/`, one per file. The curve editor (`CurveEditor.tsx`) uses the same curve math as the generator: `web/src/curve.ts` is a port of `core/parametric_generator/curves.py`, and both tests check the same golden values. Change one, change the other.
 - The 3D viewport (`components/ModelScene.tsx`) is loaded on demand. three.js cannot read CSS variables, so its colors come from `useSceneColors.ts`, which copies the theme tokens. The build volume is in `web/src/bed.ts`.
 - Colors, spacing and type come from CSS variables in `web/src/styles.css`. Do not hard-code colors.
 - Panels must show a helpful empty state, never a blank area.

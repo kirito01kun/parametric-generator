@@ -3,6 +3,7 @@ import type { Parameters } from "../useParameters";
 import type { ChecksState } from "../useChecks";
 import type { Exporter } from "../useExport";
 import ChecksPanel from "./ChecksPanel";
+import { isVisible } from "../schema";
 import ParameterField from "./ParameterField";
 
 type SectionProps = { title: string; lead: string; body: string };
@@ -69,9 +70,20 @@ function Settings({ generator, params }: { generator: GeneratorInfo | null; para
 
       {generator && state.status === "ready" && state.fields.length > 0 && (
         <form className="params" onSubmit={(e) => e.preventDefault()}>
-          {state.fields.map((f) => (
-            <ParameterField key={`${generator.id}-${f.key}`} field={f} value={values[f.key]} onChange={(v) => setValue(f.key, v)} />
-          ))}
+          {state.fields
+            .filter((f) => isVisible(f, values))
+            .map((f) => {
+              const scaleValue = f.kind === "curve" && f.scaleKey ? values[f.scaleKey] : undefined;
+              return (
+                <ParameterField
+                  key={`${generator.id}-${f.key}`}
+                  field={f}
+                  value={values[f.key]}
+                  scale={typeof scaleValue === "number" ? scaleValue : undefined}
+                  onChange={(v) => setValue(f.key, v)}
+                />
+              );
+            })}
         </form>
       )}
     </section>

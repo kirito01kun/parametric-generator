@@ -58,7 +58,8 @@ def default_volume_of(params_cls: type) -> str:
 
 
 # Which part of the safe size a parameter is limited by. A generator marks a field with
-# `json_schema_extra={"limit_axis": "<axis>"}` and the form's slider maximum follows the variant.
+# `json_schema_extra={"limit_axis": "<axis>"}` and the form's slider maximum follows the variant
+# (for a list of points, the last number of every point).
 LIMIT_AXES = ("x", "y", "z", "diameter", "radius")
 
 
@@ -82,9 +83,17 @@ def cap_schema(schema: dict, volume: str) -> dict:
     out = copy.deepcopy(schema)
     for prop in out.get("properties", {}).values():
         axis = prop.get("limit_axis")
-        if axis is None or "maximum" not in prop:
+        if axis is None:
             continue
-        prop["maximum"] = min(prop["maximum"], _axis_limit(axis, safe))
-        if isinstance(prop.get("default"), (int, float)):
-            prop["default"] = min(prop["default"], prop["maximum"])
+        limit = _axis_limit(axis, safe)
+        if prop.get("type") == "array":
+            # a list of points: the limit applies to the last number of each point (see generators/vase)
+            last = prop.get("items", {}).get("prefixItems", [{}])[-1]
+            if "maximum" in last:
+                last["maximum"] = min(last["maximum"], limit)
+                prop["default"] = [[*pt[:-1], min(pt[-1], last["maximum"])] for pt in prop.get("default", [])]
+        elif "maximum" in prop:
+            prop["maximum"] = min(prop["maximum"], limit)
+            if isinstance(prop.get("default"), (int, float)):
+                prop["default"] = min(prop["default"], prop["maximum"])
     return out

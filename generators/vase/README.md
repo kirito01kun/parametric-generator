@@ -1,21 +1,27 @@
-# Vase Maker (v0.2.0)
+# Vase Maker (v0.4.0)
 
-A hollow vase: a surface of revolution with a choice of silhouette, optional ribs and twist,
-a solid floor and a flat base.
+A hollow vase: a surface of revolution with a choice of silhouette and cross-section, optional
+ribs, flutes, ripples and twist, a solid floor and a flat base.
 
 ## Parameters
 
 | Parameter | Range | Meaning |
 |---|---|---|
 | `build_volume` | tall, wide | Print box the vase must fit: `tall` 100 × 150 × 180 mm (default) or `wide` 180 × 150 × 100 mm. Decides the limits below |
-| `profile` | bulb, cylinder, tapered, amphora, bottle, hourglass | Silhouette (see below) |
+| `profile` | bulb, cylinder, tapered, amphora, bottle, hourglass, custom | Silhouette (see below). `custom` uses `profile_points` |
+| `profile_points` | 4 to 8 points | Only for `custom`: the curve through the points `[height, radius]`. Height is a fraction of `height_mm` (first point 0, last point 1, at least 0.03 apart), radius 10 mm up to 45 (tall) or 70 (wide). In the app you drag the points; base/neck radius and bulge are hidden and ignored for `custom` |
 | `height_mm` | 40 to 170 (tall) or 90 (wide) | Overall height (the whole vase must stay inside the safe size: 90 × 140 × 170 mm tall, 170 × 140 × 90 mm wide) |
 | `base_radius_mm` | 15 to 45 (tall) or 70 (wide) | Radius at the bottom |
 | `neck_radius_mm` | 10 to 45 (tall) or 70 (wide) | Radius at the top |
+| `cross_section` | round, 3 sides to 12 sides | Round, or a regular polygon. The profile radius is the radius of the polygon's corners, so a polygon is never wider than the round vase with the same radii. One corner sits on the +X axis |
+| `corner_radius_mm` | 0 to 30 | Rounds the polygon corners (ignored when round). 0 is sharp; large values approach a circle |
 | `bulge_mm` | -15 to 40 | Extra radius at the belly (bulb, amphora); waist depth for hourglass (uses the absolute value) |
 | `wall_mm` | 0.8 to 6 | Wall thickness, measured square to the wall (slanted walls and rib flanks are compensated) |
 | `floor_mm` | 1.2 to 15 | Floor thickness |
-| `ribs`, `rib_depth_mm`, `twist_deg` | 0 to 24, 0 to 8, -360 to 360 | Vertical ribs, their depth, and total twist over the height |
+| `ribs`, `rib_depth_mm` | 0 to 24, 0 to 8 | Smooth vertical ribs (bumps that stand out and in) and their peak-to-valley depth |
+| `flutes`, `flute_depth_mm` | 0 to 36, 0 to 6 | Vertical round-bottomed grooves cut into the wall, with flat lands between them. They only cut inwards, so they never make the vase wider |
+| `wave_amplitude_mm`, `wave_count`, `wave_phase_deg` | 0 to 5, 1 to 20, 0 to 360 | Horizontal ripples: how high they stand out (0 = none), how many fit in the height, and where they start |
+| `twist_deg` | -360 to 360 | Total twist over the height. Turns polygon corners, ribs and flutes (a round, smooth vase shows no twist) |
 | `segments`, `rings` | 24 to 360, 20 to 400 | Mesh resolution around and along the vase |
 
 Profiles: **bulb** smooth base-to-neck curve with a mid-height bulge; **cylinder** straight sides
@@ -25,10 +31,18 @@ Profiles: **bulb** smooth base-to-neck curve with a mid-height bulge; **cylinder
 A vase that does not fit the chosen box is refused with a "Too tall" or "Too wide" message (the bulge and ribs count towards the width).
 Combinations that leave less than 1 mm of inside radius are refused with a "Too narrow" message.
 
+## The custom profile
+
+`profile=custom` joins your control points with a smooth monotone cubic (`core/parametric_generator/curves.py`): the curve goes
+through every point and never swings past the points next to it, so the radius limit on the points is a limit on the vase. The
+web app edits the points in a draggable curve editor and shows the same curve (`web/src/curve.ts`). A curve that makes the inside
+too narrow or the vase too wide is refused with a message, like every other shape.
+
 ## Presets (`presets.json`)
 
-classic, ribbed-cylinder, twisted-tulip, amphora, tall-bottle, bud-vase, hourglass-twist,
-tapered-ribbed, fluted-column. Every preset passes `validate()` with no errors or warnings
+classic, ribbed-cylinder, twisted-tulip, amphora, slim-bottle, bud-vase, hourglass-twist,
+tapered-ribbed, fluted-column, and (v0.3) hex-tower, triangle-twist, octagon-vase, square-flutes,
+fluted-urn, ripple-column, ripple-bottle, ripple-twist, and (v0.4, drawn with the curve editor) swan-neck and ogee-urn. Every preset passes `validate()` with no errors or warnings
 (checked by the tests). **None has been test-printed yet.**
 
 ## Print tips
@@ -37,5 +51,9 @@ tapered-ribbed, fluted-column. Every preset passes `validate()` with no errors o
 - Not watertight for flowers: use a glass insert or seal the print.
 - Presets are designed to need no supports (no surface leans past 45 degrees). Changing
   `bulge_mm` or the radii a lot can add overhangs; `validate()` warns when it happens.
+- Effects stack. Waves, ribs and flutes all add to the width or cut into it; the width check counts ripple crests and rib crests.
+- Steep ripples (tall and close together) overhang more than 45 degrees and `validate()` warns. Roughly: keep `wave_amplitude_mm` x `wave_count` under about 10 for a 90 mm vase.
+- Grooves closer than about 5 mm and deeper than about 2 mm leave the wall too thin; the checks block that export.
+- The mesh is made denser automatically where an effect needs it: 8 points per flute, a point on every polygon corner, 12 rows per ripple. So these effects never look faceted, whatever `segments` and `rings` say (more triangles, bigger file).
 - Strongly twisted, deep ribs need enough `rings` (about one per 2 mm of height) and `segments`
   (about 6 per rib). With too few, the mesh aliases and `validate()` reports a `thin_wall` error.
