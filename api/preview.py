@@ -17,14 +17,17 @@ import trimesh
 # Resolution fields a generator may have; the preview never goes above these values.
 # Export uses the values as given, so only the resolution differs (README section 7).
 PREVIEW_CAPS: dict[str, int] = {"segments": 96, "rings": 64}
+# The views image is drawn from a somewhat finer mesh than the live preview.
+COLLAGE_CAPS: dict[str, int] = {"segments": 128, "rings": 96}
 
 
-def preview_params(params_cls: type, values: dict[str, Any]):
+def preview_params(params_cls: type, values: dict[str, Any], caps: dict[str, int] | None = None):
     """Validate `values` with the generator's Params model, then lower the resolution fields."""
+    caps = PREVIEW_CAPS if caps is None else caps
     params = params_cls(**values)
     lowered = {
         name: min(getattr(params, name), cap)
-        for name, cap in PREVIEW_CAPS.items()
+        for name, cap in caps.items()
         if name in params_cls.model_fields and getattr(params, name) > cap
     }
     return params.model_copy(update=lowered) if lowered else params

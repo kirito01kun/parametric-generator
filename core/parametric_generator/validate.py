@@ -136,11 +136,13 @@ def validate(
     overhang_min_area_mm2: float = DEFAULT_OVERHANG_MIN_AREA_MM2,
     min_bed_contact_mm2: float = DEFAULT_MIN_BED_CONTACT_MM2,
     wall_samples: int = DEFAULT_WALL_SAMPLES,
+    thickness: np.ndarray | None = None,
 ) -> list[Issue]:
     """Run every printability check.
 
     Pass `overhang_limit_deg=None` to skip the overhang check (for shapes that do not need
-    supports by design) and `min_wall_mm=0` to skip the wall check.
+    supports by design) and `min_wall_mm=0` to skip the wall check. `thickness` is an optional
+    result of `measure_wall_thickness(mesh)` the caller already has, so it is not measured twice.
     """
     issues: list[Issue] = []
     solid = True  # normals can be trusted, so the geometric checks below make sense
@@ -174,7 +176,8 @@ def validate(
 
     if solid and not degenerate and not duplicates:
         if min_wall_mm > 0:
-            thickness = measure_wall_thickness(mesh, wall_samples)
+            if thickness is None:
+                thickness = measure_wall_thickness(mesh, wall_samples)
             if thickness.size:
                 # The 1st percentile, not the single smallest sample: a lone reading at a rim or an
                 # edge is a measuring artifact, a real thin region covers more than 1% of the surface.

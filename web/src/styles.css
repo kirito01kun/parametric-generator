@@ -12,6 +12,9 @@
   --pen-ink: #ffffff;
   --disabled-bg: #dde4e8;
   --disabled-ink: #7a8a95;
+  --ok: #1b7a4b;
+  --warn: #9a5b00;
+  --bad: #b3261e;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -32,6 +35,9 @@
   --pen-ink: #0d1822;
   --disabled-bg: #1c2d3a;
   --disabled-ink: #5f7584;
+  --ok: #5fd09a;
+  --warn: #f0b45a;
+  --bad: #ff8a80;
 }
 
 *,
@@ -468,4 +474,135 @@ code {
 
 .viewport__badge--error {
   border-color: var(--pen);
+}
+
+/* Checks and export (M7) */
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.checks--stale {
+  opacity: 0.6;
+}
+
+.checks__busy {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.checks__status {
+  margin: 0;
+  font-weight: 650;
+}
+
+.checks__status--passed {
+  color: var(--ok);
+}
+
+.checks__status--warnings {
+  color: var(--warn);
+}
+
+.checks__status--errors {
+  color: var(--bad);
+}
+
+.checks__issues {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.issue {
+  padding: 8px 10px;
+  font-size: 14px;
+  border-left: 3px solid var(--line);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--bg);
+}
+
+.issue--error {
+  border-left-color: var(--bad);
+}
+
+.issue--warning {
+  border-left-color: var(--warn);
+}
+
+.issue__tag {
+  font-weight: 650;
+}
+
+.issue--error .issue__tag {
+  color: var(--bad);
+}
+
+.issue--warning .issue__tag {
+  color: var(--warn);
+}
+
+.checks__facts {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.checks__fact {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.checks__fact dt {
+  color: var(--ink-soft);
+}
+
+.checks__fact dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.checks__note,
+.export__hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.checks__error {
+  margin: 0;
+  color: var(--bad);
+  font-size: 14px;
+}
+
+.panel__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.btn--block {
+  width: 100%;
+}
+
+.export__notice {
+  margin: 0;
+  font-size: 14px;
+}
+
+.export__notice--ok {
+  color: var(--ok);
+}
+
+.export__notice--error {
+  color: var(--bad);
 }

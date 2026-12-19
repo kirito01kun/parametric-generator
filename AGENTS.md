@@ -9,17 +9,18 @@ decoration type is a *generator* plugin. The web UI is built from each generator
 parameter schema, so adding a generator never needs UI code.
 
 ## Current state
-M0 (scaffold), M5 (schema-driven settings form), M1 (core contract and validation), M3 (empty UI shell) and M6 (live 3D preview) are done. M2 (vase v0.2 with six profiles and nine presets) is done:
+M0 (scaffold), M5 (schema-driven settings form), M1 (core contract and validation), M3 (empty UI shell), M6 (live 3D preview) and M7 (checks panel and export) are done. M2 (vase v0.2 with six profiles and nine presets) is done:
 `core/parametric_generator/` (contract, registry, validate, export), `generators/vase/`,
 `cli/main.py` and tests. `validate()` checks watertightness, degenerate faces, bed contact, wall thickness and overhangs
 (see README section 5); the wall and overhang limits can be set per call. `api/main.py` (FastAPI) lists generators, schemas and presets, and the UI sidebar shows them (M4).
-`GET /api/generators/{id}/schema?build_volume=` caps the size limits for a print box variant. `POST /api/generators/{id}/preview` returns a low-resolution binary mesh (`api/preview.py`) that the viewport draws with three.js. Export and the checks panel are not built yet (M7).
+`GET /api/generators/{id}/schema?build_volume=` caps the size limits for a print box variant. `POST /api/generators/{id}/preview` returns a low-resolution binary mesh (`api/preview.py`) that the viewport draws with three.js. `POST /api/generators/{id}/check` returns the printability report (quick version, preview resolution), `.../export/stl` returns the STL after the full check (422 if it finds an error) and `.../export/collage` returns the views image (see `docs/decisions/0002-export-checks-and-views-image.md`). `core/parametric_generator/report.py` (`check()`) and `collage.py` do the work; the UI side is `web/src/useChecks.ts`, `useExport.ts` and `components/ChecksPanel.tsx`.
 Work follows the roadmap in README section 11, one milestone per pull request.
 
 ## Commands
 - `make api-dev` — run the API on http://localhost:8000 (start it before `make web-dev`)
 - `make py-setup` — install Python dependencies (`pip install -r requirements.txt`)
 - `make test` — run all Python tests (pytest)
+- `python cli/main.py collage vase --preset twisted-tulip -o out/tulip-views.png` — the views image
 - `python cli/main.py list` / `python cli/main.py export vase --preset twisted-tulip -o out/tulip.stl`
 - `make web-setup` — install web dependencies
 - `make web-dev` — run the UI on http://localhost:5173

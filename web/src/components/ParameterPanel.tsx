@@ -1,5 +1,8 @@
 import type { GeneratorInfo } from "../api";
 import type { Parameters } from "../useParameters";
+import type { ChecksState } from "../useChecks";
+import type { Exporter } from "../useExport";
+import ChecksPanel from "./ChecksPanel";
 import ParameterField from "./ParameterField";
 
 type SectionProps = { title: string; lead: string; body: string };
@@ -75,9 +78,12 @@ function Settings({ generator, params }: { generator: GeneratorInfo | null; para
   );
 }
 
-type Props = { generator: GeneratorInfo | null; params: Parameters };
+type Props = { generator: GeneratorInfo | null; params: Parameters; checks: ChecksState; exporter: Exporter };
 
-export default function ParameterPanel({ generator, params }: Props) {
+export default function ParameterPanel({ generator, params, checks, exporter }: Props) {
+  const ready = generator !== null && params.state.status === "ready";
+  const blockedByErrors = checks.report !== null && !checks.report.ok;
+  const { busy } = exporter;
   return (
     <aside className="panel panel--right" aria-labelledby="parameters-title">
       <h2 id="parameters-title" className="panel__title">
@@ -89,15 +95,33 @@ export default function ParameterPanel({ generator, params }: Props) {
         lead="No presets yet"
         body="Saved parameter sets for a generator are listed here."
       />
-      <Section
-        title="Checks"
-        lead="Not checked yet"
-        body="Print checks run on each model: wall thickness, overhangs and size."
-      />
+      <ChecksPanel state={checks} hasGenerator={generator !== null} />
       <div className="panel__footer">
-        <button type="button" className="btn btn--primary" disabled>
-          Export STL
+        <button
+          type="button"
+          className="btn btn--primary"
+          disabled={!ready || busy !== null || blockedByErrors}
+          onClick={() => exporter.run("stl")}
+        >
+          {busy === "stl" ? "Preparing the STL…" : "Export STL"}
         </button>
+        {blockedByErrors && <p className="export__hint">Fix the errors in Checks to export.</p>}
+        <button
+          type="button"
+          className="btn btn--ghost btn--block"
+          disabled={!ready || busy !== null}
+          onClick={() => exporter.run("collage")}
+        >
+          {busy === "collage" ? "Drawing the views…" : "Download views (PNG)"}
+        </button>
+        {exporter.notice && (
+          <p
+            className={`export__notice export__notice--${exporter.notice.kind}`}
+            role={exporter.notice.kind === "error" ? "alert" : "status"}
+          >
+            {exporter.notice.text}
+          </p>
+        )}
       </div>
     </aside>
   );

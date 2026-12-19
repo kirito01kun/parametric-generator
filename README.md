@@ -231,7 +231,7 @@ as JSON. These double as **regression fixtures** and as **listing content**.
 ## 7. API (FastAPI)
 
 All paths are under `/api` (the UI dev server forwards `/api` to the API on port 8000).
-**Built so far:** the first four. The rest are planned.
+**Built so far:** everything except `POST /validate`.
 
 | Endpoint | Purpose |
 |---|---|
@@ -239,12 +239,15 @@ All paths are under `/api` (the UI dev server forwards `/api` to the API on port
 | `GET /generators/{id}/schema` | JSON Schema of parameters |
 | `GET /generators/{id}/presets` | Named presets |
 | `POST /generators/{id}/preview` | Params → lightweight mesh (low-res, for live preview) |
-| `POST /generators/{id}/export?format=stl` | Params → final file + validation report |
-| `POST /validate` | Upload STL → validation report (handy for third-party models) |
+| `POST /generators/{id}/check` | Params → printability report (issues + measurements), the quick version made at preview resolution |
+| `POST /generators/{id}/export/stl` | Params → the STL file, built at full resolution. Runs the full check first and answers `422` ("Export blocked: ...") when it finds an error |
+| `POST /generators/{id}/export/collage` | Params → one PNG with the model from every direction and its measurements |
+| `POST /validate` | Upload STL → validation report (handy for third-party models). Planned |
 
 Preview returns a compact binary mesh for speed (format in `api/preview.py`: two uint32 counts, float32 vertices, uint32 triangle indices); exports return STL/3MF.
 Preview and export share the same code path, only resolution differs: the preview caps `segments` at 96 and `rings` at 64 (`PREVIEW_CAPS`).
 Settings that are out of range or do not fit (too wide, walls too thin) answer `422` with a plain-language message that the UI shows.
+Downloads are named from the settings, so the same settings always give the same name (`vase-3fa91c20.stl`, `vase-3fa91c20-views.png`). Why there is a quick check and a full check, and why the views image is drawn on the server: `docs/decisions/0002-export-checks-and-views-image.md`.
 
 ---
 
@@ -265,8 +268,23 @@ Settings that are out of range or do not fit (too wide, walls too thin) answer `
 └───────────────┴─────────────────────────────┴──────────────┘
 ```
 
+**Checks and export (M7).** The Checks section shows the report for the current settings (status, each error or
+warning in words, and size, volume, thinnest wall, base contact, overhangs, triangles). It reruns about 0.7 s after the
+settings stop changing and keeps the last report on screen, dimmed, while it does. **Export STL** is disabled while the
+report has errors; the API makes the final decision with the full check. **Download views (PNG)** saves the collage
+described below.
+
 **Built progressively (see roadmap):** empty shell → generator list → schema-driven
 form → 3D preview → export → validation panel → presets → curve editor → polish.
+
+### 8.1 The views image (collage)
+
+`core/parametric_generator/collage.py` draws one PNG (2800 × 1850 px): an isometric view with a measurements table, and the
+six straight-on views (front, right, back, left, top, bottom). The six share one scale and carry dimension lines for the overall
+size. The front and right views also mark the width at the base, the widest point and the top (a straight cylinder gets a single
+"width" marker). The header shows the generator, its settings and the checks result. It needs only Pillow and numpy.
+Use it from the UI, from `POST /generators/{id}/export/collage`, or from the command line (`python cli/main.py collage ...`).
+It is meant to double as listing material (M12).
 
 ---
 
@@ -337,7 +355,7 @@ Each milestone is small, shippable, and reviewable on its own.
 | **M4** ✅ | API + generator list | UI sidebar lists generators from the API |
 | **M5** ✅ | Schema-driven form | Sliders/inputs auto-built from JSON Schema (number, integer, enum, boolean), reset to defaults, range clamping |
 | **M6** ✅ | 3D preview | Live mesh in viewport, orbit controls, grid, scale indicator |
-| **M7** | Export + validation panel | Download STL, show errors/warnings |
+| **M7** ✅ | Export + validation panel | Download STL (refused on errors), checks panel with errors, warnings and measurements, views image (collage) with dimensions |
 | **M8** | Vase modulations | Twist, ribs, waves, fluting, polygonal sides (one PR each) |
 | **M9** | Presets + gallery | Preset picker, sellable preset pack, rendered previews |
 | **M10** | Profile curve editor | Drag control points to shape the vase |
@@ -373,8 +391,8 @@ Each milestone is small, shippable, and reviewable on its own.
 
 ## 14. Getting started
 
-Current state: **M0, M1, M3, M4, M5 and M6 are done** (scaffold, core contract and validation, empty UI shell, generator list from the API, settings form, live 3D preview) and **M2 is done** (vase generator with six profiles and nine presets, CLI, tests; test prints still pending).
-The UI lists generators, builds the settings form from the schema, and shows a live 3D preview that updates as you change the settings (orbit with the mouse, 10 mm grid, print bed outline, model size). Export and the checks panel are next (M7).
+Current state: **M0, M1, M3, M4, M5, M6 and M7 are done** (scaffold, core contract and validation, empty UI shell, generator list from the API, settings form, live 3D preview, checks panel and export) and **M2 is done** (vase generator with six profiles and nine presets, CLI, tests; test prints still pending).
+The UI lists generators, builds the settings form from the schema, and shows a live 3D preview that updates as you change the settings (orbit with the mouse, 10 mm grid, print bed outline, model size). The Checks section shows errors, warnings and measurements, **Export STL** downloads the file, and **Download views (PNG)** saves an image of the model from every direction with its measurements.
 
 ```bash
 cd web
@@ -394,6 +412,7 @@ python -m pytest                    # or: make test
 python cli/main.py list
 python cli/main.py export vase --preset twisted-tulip -o out/tulip.stl
 python cli/main.py export vase --set height_mm=150 --set ribs=10 -o out/custom.stl
+python cli/main.py collage vase --preset twisted-tulip -o out/tulip-views.png   # the views image from the command line
 python cli/main.py export vase --set build_volume=wide --set base_radius_mm=60 --set height_mm=60 -o out/wide.stl
 ```
 
@@ -410,4 +429,4 @@ The sidebar lists the generators the API finds in `generators/`. API docs: http:
 
 ## 15. Next step
 
-Test-print the vase presets (M2 definition of done). Then **M7**: export and the validation panel (`POST /generators/{id}/export?format=stl` returning the file and the validation report, a working Export STL button, errors and warnings shown in the Checks section).
+Test-print the vase presets (M2 definition of done), and look at their views images and checks. Then **M8**: more vase effects (waves, fluting, polygonal sides), one per pull request, or **M9** (preset picker and gallery).

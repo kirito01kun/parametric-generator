@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -15,15 +16,22 @@ sys.path[:0] = [str(ROOT / "core"), str(ROOT)]
 from fastapi import Body, FastAPI, HTTPException, Response  # noqa: E402
 from pydantic import ValidationError  # noqa: E402
 
-from api.preview import encode_mesh, preview_params  # noqa: E402
+from api.preview import COLLAGE_CAPS, PREVIEW_CAPS, encode_mesh, preview_params  # noqa: E402
 from parametric_generator import registry  # noqa: E402
 from parametric_generator.build_volume import (  # noqa: E402
     BUILD_VOLUMES_MM,
     cap_schema,
     default_volume_of,
+    describe,
     print_box,
     volume_name_of,
 )
+from parametric_generator.collage import render_collage, summarize_params  # noqa: E402
+from parametric_generator.export import stl_bytes  # noqa: E402
+from parametric_generator.report import check  # noqa: E402
+
+# The live checks panel measures fewer wall points than the export gate, to answer quickly.
+QUICK_WALL_SAMPLES = 300
 
 app = FastAPI(title="Parametric Generator API", version="0.1.0")
 
@@ -95,3 +103,75 @@ def generator_preview(generator_id: str, values: dict[str, Any] | None = Body(No
         media_type="application/octet-stream",
         headers={"X-Print-Box-Mm": ",".join(f"{side:g}" for side in box)},  # for the viewport's bed
     )
+
+
+# --------------------------------------------------------------------------------------
+# M7: checks, STL export and the views image
+# --------------------------------------------------------------------------------------
+
+def _build(gen, values: dict[str, Any] | None, caps: dict[str, int] | None):
+    """(params, mesh) for `values`. `caps=None` builds at the full resolution asked for (export)."""
+    try:
+        if caps is None:
+            params = gen.Params(**(values or {}))
+        else:
+            params = preview_params(gen.Params, values or {}, caps)
+        return params, gen.build(params)
+    except ValidationError as err:
+        raise HTTPException(status_code=422, detail=_explain(err))
+    except ValueError as err:
+        raise HTTPException(status_code=422, detail=str(err))
+
+
+def _filename(generator_id: str, values: dict[str, Any] | None, suffix: str) -> str:
+    """'vase-3fa91c20.stl': the same settings always give the same name."""
+    digest = hashlib.sha1(json.dumps(values or {}, sort_keys=True).encode()).hexdigest()[:8]
+    return f"{generator_id}-{digest}{suffix}"
+
+
+def _download(content: bytes, media_type: str, filename: str, extra: dict[str, str] | None = None) -> Response:
+    headers = {"Content-Disposition": f'attachment; filename="{filename}"', **(extra or {})}
+    return Response(content=content, media_type=media_type, headers=headers)
+
+
+@app.post("/api/generators/{generator_id}/check")
+def generator_check(generator_id: str, values: dict[str, Any] | None = Body(None)):
+    """Printability report for the settings (the live Checks panel).
+
+    This is the quick version: it measures the preview-resolution mesh. `export/stl` repeats the
+    full check at export resolution and is the one that decides.
+    """
+    gen = _generator(generator_id)
+    params, mesh = _build(gen, values, PREVIEW_CAPS)
+    return check(mesh, params, wall_samples=QUICK_WALL_SAMPLES).to_dict()
+
+
+@app.post("/api/generators/{generator_id}/export/stl")
+def generator_export_stl(generator_id: str, values: dict[str, Any] | None = Body(None)):
+    """The STL file. Built at full resolution and refused (422) when a check finds an error."""
+    gen = _generator(generator_id)
+    params, mesh = _build(gen, values, None)
+    report = check(mesh, params)
+    if not report.ok:
+        problems = " ".join(i.message for i in report.errors)
+        raise HTTPException(status_code=422, detail=f"Export blocked: {problems}")
+    return _download(
+        stl_bytes(mesh), "model/stl", _filename(gen.id, values, ".stl"),
+        {"X-Check-Warnings": str(len(report.warnings))},
+    )
+
+
+@app.post("/api/generators/{generator_id}/export/collage")
+def generator_export_collage(generator_id: str, values: dict[str, Any] | None = Body(None)):
+    """One PNG with the model from every direction and its measurements."""
+    gen = _generator(generator_id)
+    params, mesh = _build(gen, values, COLLAGE_CAPS)
+    report = check(mesh, params, wall_samples=QUICK_WALL_SAMPLES)
+    png = render_collage(
+        mesh,
+        title=f"{gen.name}  v{gen.version}",
+        subtitle=summarize_params(params.model_dump()),
+        report=report,
+        facts=[("Print box", describe(volume_name_of(params)).replace("\u00d7", "x"))],
+    )
+    return _download(png, "image/png", _filename(gen.id, values, "-views.png"))
