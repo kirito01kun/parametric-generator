@@ -124,6 +124,8 @@ class VaseParams(BaseModel):
     ...
 ```
 
+**Build volume variants.** The printer's box can be used in different orientations (`wide` 180 × 150 × 100 mm, `tall` 100 × 150 × 180 mm; `core/parametric_generator/build_volume.py`). A generator that cares adds an ordinary enum parameter `build_volume`; its size limits are then checked against that variant, and the form's slider maximums follow the choice. The vase defaults to `tall`; generators without the parameter use `wide`. See `docs/decisions/0001-build-volume-variants.md`.
+
 **Rules every generator must follow**
 1. Output is **one watertight, manifold mesh**, units in **mm**, **Z-up**, bottom at **Z = 0**, flat base.
 2. Parameters are validated by the schema; invalid combos raise a clear error (never a corrupt mesh).
@@ -146,7 +148,7 @@ UI shows and CI enforces:
 | Flat bottom on Z=0 | Contact area ≥ threshold |
 | Minimum wall thickness | ≥ 2 × nozzle width (default 0.8 mm) |
 | Overhang angle | Warn above 45° (allow per-generator override, e.g. vase-mode shapes) |
-| Size limit | Whole model inside the 180 × 150 × 100 mm print box with 5 mm to spare on every side: at most 170 × 140 × 90 mm. Error, not a warning |
+| Size limit | Whole model inside the print box with 5 mm to spare on every side. The box depends on the build volume variant: `wide` 180 × 150 × 100 mm (at most 170 × 140 × 90) or `tall` 100 × 150 × 180 mm (at most 90 × 140 × 170). Error, not a warning |
 | Triangle budget | Warn above ~1.5M triangles (huge files hurt slicers and buyers) |
 
 Severity levels: **error** (blocks export), **warning** (shown to user).
@@ -161,7 +163,7 @@ How the checks are implemented (`core/parametric_generator/validate.py`):
 | `small_bed_contact` | warning | Under 25 mm2 of flat surface on Z = 0 |
 | `thin_wall` | warning below 0.8 mm, error below 0.4 mm | Wall thickness measured by shooting about 600 rays inward from sampled faces (fixed seed, repeatable). Takes about 2 s for 30k triangles; large meshes get fewer samples |
 | `overhang` | warning | 10 mm2 or more of surface leaning past 45° from vertical (faces on the bed excluded) |
-| `too_big` | error | Larger than 170 × 140 × 90 mm (`SAFE_MAX_SIZE_MM`) |
+| `too_big` | error | Larger than the safe size of the chosen variant (`safe_size(name)`; 170 × 140 × 90 mm for the default `wide`, `SAFE_MAX_SIZE_MM`) |
 | `too_many_triangles` | warning | Triangle budget |
 
 The wall and overhang limits are keyword arguments of `validate()` (`min_wall_mm`,
@@ -229,7 +231,7 @@ as JSON. These double as **regression fixtures** and as **listing content**.
 ## 7. API (FastAPI)
 
 All paths are under `/api` (the UI dev server forwards `/api` to the API on port 8000).
-**Built so far:** the first three. The rest are planned.
+**Built so far:** the first four. The rest are planned.
 
 | Endpoint | Purpose |
 |---|---|
@@ -240,8 +242,9 @@ All paths are under `/api` (the UI dev server forwards `/api` to the API on port
 | `POST /generators/{id}/export?format=stl` | Params → final file + validation report |
 | `POST /validate` | Upload STL → validation report (handy for third-party models) |
 
-Preview returns a compact binary mesh (or glTF) for speed; exports return STL/3MF.
-Preview and export share the same code path, only resolution differs.
+Preview returns a compact binary mesh for speed (format in `api/preview.py`: two uint32 counts, float32 vertices, uint32 triangle indices); exports return STL/3MF.
+Preview and export share the same code path, only resolution differs: the preview caps `segments` at 96 and `rings` at 64 (`PREVIEW_CAPS`).
+Settings that are out of range or do not fit (too wide, walls too thin) answer `422` with a plain-language message that the UI shows.
 
 ---
 
@@ -333,7 +336,7 @@ Each milestone is small, shippable, and reviewable on its own.
 | **M3** ✅ | **Empty UI shell** | Vite + React app, layout with empty panels, dark/light theme, no logic |
 | **M4** ✅ | API + generator list | UI sidebar lists generators from the API |
 | **M5** ✅ | Schema-driven form | Sliders/inputs auto-built from JSON Schema (number, integer, enum, boolean), reset to defaults, range clamping |
-| **M6** | 3D preview | Live mesh in viewport, orbit controls, grid, scale indicator |
+| **M6** ✅ | 3D preview | Live mesh in viewport, orbit controls, grid, scale indicator |
 | **M7** | Export + validation panel | Download STL, show errors/warnings |
 | **M8** | Vase modulations | Twist, ribs, waves, fluting, polygonal sides (one PR each) |
 | **M9** | Presets + gallery | Preset picker, sellable preset pack, rendered previews |
@@ -370,8 +373,8 @@ Each milestone is small, shippable, and reviewable on its own.
 
 ## 14. Getting started
 
-Current state: **M0, M1, M3, M4 and M5 are done** (scaffold, core contract and validation, empty UI shell, generator list from the API) and **M2 is done** (vase generator with six profiles and nine presets, CLI, tests; test prints still pending).
-The UI lists generators, builds the settings form from the schema, and keeps the values in state; preview and export are next (M6-M7).
+Current state: **M0, M1, M3, M4, M5 and M6 are done** (scaffold, core contract and validation, empty UI shell, generator list from the API, settings form, live 3D preview) and **M2 is done** (vase generator with six profiles and nine presets, CLI, tests; test prints still pending).
+The UI lists generators, builds the settings form from the schema, and shows a live 3D preview that updates as you change the settings (orbit with the mouse, 10 mm grid, print bed outline, model size). Export and the checks panel are next (M7).
 
 ```bash
 cd web
@@ -390,7 +393,8 @@ pip install -r requirements.txt     # or: make py-setup
 python -m pytest                    # or: make test
 python cli/main.py list
 python cli/main.py export vase --preset twisted-tulip -o out/tulip.stl
-python cli/main.py export vase --set height_mm=180 --set ribs=10 -o out/custom.stl
+python cli/main.py export vase --set height_mm=150 --set ribs=10 -o out/custom.stl
+python cli/main.py export vase --set build_volume=wide --set base_radius_mm=60 --set height_mm=60 -o out/wide.stl
 ```
 
 See the generator in the web app (two terminals, from the project root):
@@ -406,4 +410,4 @@ The sidebar lists the generators the API finds in `generators/`. API docs: http:
 
 ## 15. Next step
 
-Test-print the vase presets (M2 definition of done). Then **M6**: the live 3D preview (`POST /generators/{id}/preview` plus a three.js viewport fed by the form values).
+Test-print the vase presets (M2 definition of done). Then **M7**: export and the validation panel (`POST /generators/{id}/export?format=stl` returning the file and the validation report, a working Export STL button, errors and warnings shown in the Checks section).

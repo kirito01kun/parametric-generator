@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  clampNumber, decimalsOf, defaultValues, fieldsFromSchema, formatNumber, isDefault, isInRange,
+  clampNumber, clampValues, decimalsOf, defaultValues, fieldsFromSchema, formatNumber, isDefault, isInRange,
   labelFor, parseNumber, stepFor, type NumberField, type ParamSchema,
 } from "./schema";
 
@@ -103,5 +103,24 @@ describe("numbers", () => {
     expect(isInRange(40, h)).toBe(true);
     expect(isInRange(90.1, h)).toBe(false);
     expect(isInRange(1e9, { min: null, max: null })).toBe(true);
+  });
+});
+
+describe("clampValues", () => {
+  it("pulls numbers inside the new range and leaves everything else alone", () => {
+    const narrower = fieldsFromSchema({
+      properties: {
+        ...schema.properties,
+        height_mm: { type: "number", default: 80, minimum: 40, maximum: 60 },
+      },
+    });
+    const clamped = clampValues(narrower, { profile: "bulb", height_mm: 150, ribs: 5, smooth: false });
+    expect(clamped).toEqual({ profile: "bulb", height_mm: 60, ribs: 5, smooth: false });
+  });
+
+  it("does not change the values it was given", () => {
+    const values = { height_mm: 150 };
+    clampValues(fields, values);
+    expect(values.height_mm).toBe(150);
   });
 });

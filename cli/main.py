@@ -2,7 +2,8 @@
 
     python cli/main.py list
     python cli/main.py export vase --preset twisted-tulip -o out/tulip.stl
-    python cli/main.py export vase --set height_mm=180 --set ribs=10 -o out/custom.stl
+    python cli/main.py export vase --set height_mm=150 --set ribs=10 -o out/custom.stl
+    python cli/main.py export vase --set build_volume=wide --set base_radius_mm=60 -o out/wide.stl
 """
 from __future__ import annotations
 
@@ -15,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "core"), str(ROOT)]
 
 from parametric_generator import registry  # noqa: E402
+from parametric_generator.build_volume import safe_size, volume_name_of  # noqa: E402
 from parametric_generator.export import export_stl  # noqa: E402
 from parametric_generator.validate import has_errors, validate  # noqa: E402
 
@@ -45,11 +47,12 @@ def main() -> int:
         key, _, raw = item.partition("=")
         values[key] = json.loads(raw) if raw.replace(".", "", 1).lstrip("-").isdigit() else raw
     try:
-        mesh = gen.build(gen.Params(**values))
+        params = gen.Params(**values)
+        mesh = gen.build(params)
     except ValueError as err:
         sys.exit(f"Invalid parameters: {err}")
 
-    issues = validate(mesh)
+    issues = validate(mesh, build_volume=safe_size(volume_name_of(params)))
     for issue in issues:
         print(f"{issue.severity.upper()}: {issue.message}")
     if has_errors(issues):

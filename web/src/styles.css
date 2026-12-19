@@ -410,3 +410,62 @@ code {
     animation: none !important;
   }
 }
+
+/* 3D preview */
+.viewport__stage {
+  position: absolute;
+  inset: 0;
+}
+
+.viewport__note {
+  margin: var(--space-4);
+  color: var(--ink-soft);
+}
+
+.viewport__size {
+  position: absolute;
+  left: var(--space-3);
+  bottom: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  font-family: var(--font-code);
+  font-size: 0.8125rem;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.viewport__size-label {
+  color: var(--ink-soft);
+}
+
+.viewport__size-bed {
+  color: var(--ink-soft);
+}
+
+.viewport__reset {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  margin-top: 0;
+  background: var(--surface);
+}
+
+.viewport__badge {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  max-width: 60%;
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  font-size: 0.8125rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.viewport__badge--error {
+  border-color: var(--pen);
+}

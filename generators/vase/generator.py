@@ -22,17 +22,33 @@ import numpy as np
 import trimesh
 from pydantic import BaseModel, Field, model_validator
 
+from parametric_generator.build_volume import (
+    BUILD_VOLUMES_MM,
+    ENVELOPE_HEIGHT_MM,
+    ENVELOPE_XY_MM,
+    describe,
+    safe_size,
+)
 from parametric_generator.contract import Generator
-from parametric_generator.validate import SAFE_MAX_HEIGHT_MM, SAFE_MAX_XY_MM
 
 
 class VaseParams(BaseModel):
+    build_volume: Literal["tall", "wide"] = Field(
+        "tall",
+        description="Print box the vase must fit: " + ", ".join(describe(n) for n in BUILD_VOLUMES_MM),
+    )
     profile: Literal["bulb", "cylinder", "tapered", "amphora", "bottle", "hourglass"] = Field(
         "bulb", description="Overall silhouette"
     )
-    height_mm: float = Field(80, ge=40, le=SAFE_MAX_HEIGHT_MM, description="Overall height")
-    base_radius_mm: float = Field(35, ge=15, le=SAFE_MAX_XY_MM / 2, description="Radius at the bottom")
-    neck_radius_mm: float = Field(22, ge=10, le=SAFE_MAX_XY_MM / 2, description="Radius at the top")
+    height_mm: float = Field(
+        80, ge=40, le=ENVELOPE_HEIGHT_MM, description="Overall height", json_schema_extra={"limit_axis": "z"}
+    )
+    base_radius_mm: float = Field(
+        35, ge=15, le=ENVELOPE_XY_MM / 2, description="Radius at the bottom", json_schema_extra={"limit_axis": "radius"}
+    )
+    neck_radius_mm: float = Field(
+        22, ge=10, le=ENVELOPE_XY_MM / 2, description="Radius at the top", json_schema_extra={"limit_axis": "radius"}
+    )
     bulge_mm: float = Field(12, ge=-15, le=30, description="Extra radius at mid-height (negative = waist)")
     wall_mm: float = Field(1.6, ge=0.8, le=6, description="Wall thickness")
     floor_mm: float = Field(3.0, ge=1.2, le=15, description="Floor thickness")
@@ -44,12 +60,20 @@ class VaseParams(BaseModel):
 
     @model_validator(mode="after")
     def _walls_must_fit(self):
+        box = safe_size(self.build_volume)
+        max_across = min(box[:2])
+        if self.height_mm > box[2]:
+            raise ValueError(
+                f"Too tall: {self.height_mm:g} mm is over the safe maximum of {box[2]:g} mm for the "
+                f"{describe(self.build_volume)} print box. Lower the height or choose another build volume."
+            )
         t = np.linspace(0, 1, 200)[:, None]
         widest = 2 * (_profile(self, t) + (self.rib_depth_mm / 2 if self.ribs else 0)).max()
-        if widest > SAFE_MAX_XY_MM - 0.5:
+        if widest > max_across - 0.5:
             raise ValueError(
                 f"Too wide: the vase would be {widest:.1f} mm across; the safe maximum is "
-                f"{SAFE_MAX_XY_MM:g} mm. Reduce the radii, bulge or rib depth."
+                f"{max_across:g} mm for the {describe(self.build_volume)} print box. "
+                "Reduce the radii, bulge or rib depth, or choose another build volume."
             )
         theta = np.linspace(0, 2 * np.pi, 120, endpoint=False)[None, :]
         smallest = (_outer_radius(self, t, theta) - self.wall_mm * _wall_factor(self, t, theta)).min()

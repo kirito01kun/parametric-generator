@@ -6,6 +6,7 @@ import ParameterPanel from "./components/ParameterPanel";
 import { useTheme } from "./useTheme";
 import { useGenerators } from "./useGenerators";
 import { useParameters } from "./useParameters";
+import { usePreview } from "./usePreview";
 
 export default function App() {
   const [theme, toggleTheme] = useTheme();
@@ -18,6 +19,7 @@ export default function App() {
       : null;
 
   const params = useParameters(selected?.id ?? null);
+  const preview = usePreview(selected?.id ?? null, params.values, params.state.status === "ready");
 
   return (
     <div className="app">
@@ -29,7 +31,7 @@ export default function App() {
           onSelect={setSelectedId}
           onRetry={reload}
         />
-        <Viewport generator={selected} />
+        <Viewport generator={selected} preview={preview} />
         <ParameterPanel generator={selected} params={params} />
       </main>
     </div>

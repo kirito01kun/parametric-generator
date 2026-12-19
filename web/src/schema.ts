@@ -84,6 +84,16 @@ export function clampNumber(value: number, field: Pick<NumberField, "min" | "max
   return v;
 }
 
+/** Pull every number back inside its field's range (used when a new build volume lowers the maximums). */
+export function clampValues(fields: Field[], values: Values): Values {
+  const out: Values = { ...values };
+  for (const f of fields) {
+    const v = out[f.key];
+    if (f.kind === "number" && typeof v === "number") out[f.key] = clampNumber(v, f);
+  }
+  return out;
+}
+
 export function isInRange(value: number, field: Pick<NumberField, "min" | "max">): boolean {
   return (field.min === null || value >= field.min) && (field.max === null || value <= field.max);
 }

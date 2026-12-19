@@ -46,7 +46,7 @@ def test_presets_have_no_warnings(name):
 
 
 def test_thin_wall_limit_is_enforced_when_the_wall_is_below_it():
-    mesh = GENERATOR.build(VaseParams(wall_mm=0.8, bulge_mm=25))
+    mesh = GENERATOR.build(VaseParams(build_volume="wide", wall_mm=0.8, bulge_mm=25))
     assert not any(i.severity == "error" for i in validate(mesh))
 
 
@@ -69,7 +69,7 @@ def test_every_profile_builds_a_valid_mesh(profile):
 ], ids=["small", "huge-ribbed", "thick-wall"])
 def test_profiles_at_parameter_extremes(profile, extreme):
     try:
-        params = VaseParams(profile=profile, **{"segments": 72, "rings": 60, **extreme})
+        params = VaseParams(profile=profile, **{"build_volume": "wide", "segments": 72, "rings": 60, **extreme})
     except ValueError as err:
         assert "Too narrow" in str(err) or "Too wide" in str(err)  # a clear refusal is fine, a bad mesh is not
         return
@@ -88,7 +88,7 @@ def test_profile_shapes_differ():
 
 
 def test_wall_keeps_its_thickness_on_slanted_walls():
-    mesh = GENERATOR.build(VaseParams(wall_mm=1.6, bulge_mm=25))
+    mesh = GENERATOR.build(VaseParams(build_volume="wide", wall_mm=1.6, bulge_mm=25))
     # typical thickness stays at the wall setting (the old radial offset gave about 0.5 mm per 0.8 mm wall)
     assert np.percentile(measure_wall_thickness(mesh), 1) > 1.5
 

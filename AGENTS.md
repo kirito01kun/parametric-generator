@@ -9,11 +9,11 @@ decoration type is a *generator* plugin. The web UI is built from each generator
 parameter schema, so adding a generator never needs UI code.
 
 ## Current state
-M0 (scaffold), M5 (schema-driven settings form), M1 (core contract and validation) and M3 (empty UI shell) are done. M2 (vase v0.2 with six profiles and nine presets) is done:
+M0 (scaffold), M5 (schema-driven settings form), M1 (core contract and validation), M3 (empty UI shell) and M6 (live 3D preview) are done. M2 (vase v0.2 with six profiles and nine presets) is done:
 `core/parametric_generator/` (contract, registry, validate, export), `generators/vase/`,
 `cli/main.py` and tests. `validate()` checks watertightness, degenerate faces, bed contact, wall thickness and overhangs
 (see README section 5); the wall and overhang limits can be set per call. `api/main.py` (FastAPI) lists generators, schemas and presets, and the UI sidebar shows them (M4).
-Preview and export are not built yet (M6-M7).
+`GET /api/generators/{id}/schema?build_volume=` caps the size limits for a print box variant. `POST /api/generators/{id}/preview` returns a low-resolution binary mesh (`api/preview.py`) that the viewport draws with three.js. Export and the checks panel are not built yet (M7).
 Work follows the roadmap in README section 11, one milestone per pull request.
 
 ## Commands
@@ -35,7 +35,7 @@ Create `generators/<id>/` with `__init__.py`, `generator.py` (exposes `GENERATOR
 `generators/vase/`. The registry and CLI find it automatically.
 
 ## Rules
-0. Every model must fit inside the 180 × 150 × 100 mm print box with a 5 mm margin per side, so at most 170 × 140 × 90 mm (`SAFE_MAX_SIZE_MM` in `validate.py`). Keep parameter limits under it so it cannot be exceeded; `validate()` reports `too_big` as an error, and `core/tests/test_size_limit.py` checks every generator's defaults and presets.
+0. Every model must fit inside the print box with a 5 mm margin per side. The box has variants (`core/parametric_generator/build_volume.py`): `wide` 180 × 150 × 100 mm (safe size 170 × 140 × 90) and `tall` 100 × 150 × 180 mm (safe size 90 × 140 × 170). A generator that is not tied to one shape adds a `build_volume` parameter (see `generators/vase/`; the vase defaults to `tall`) and marks its size parameters with `json_schema_extra={"limit_axis": ...}` so the form's slider maximums follow the choice; one without it uses `wide`. Keep parameter limits under the safe size so it cannot be exceeded; `validate()` reports `too_big` as an error (pass `build_volume=safe_size(name)`), and `core/tests/test_size_limit.py` checks every generator's defaults and presets against their own variant.
 1. All geometry is in millimetres, Z-up, bottom of the model on Z = 0.
 2. A generator returns one watertight, manifold mesh and is deterministic.
 3. Do not change the generator contract (README section 4) without an issue and a decision note in `docs/decisions/`.
@@ -51,6 +51,7 @@ Create `generators/<id>/` with `__init__.py`, `generator.py` (exposes `GENERATOR
 ## UI conventions
 - The settings form is built only from the generator's JSON Schema (`web/src/schema.ts`). Supported: number/integer (with `minimum` and `maximum`), string `enum`, boolean; every property needs a `default` and a `description`. `api/tests/test_schema_form.py` checks this for every generator, so a new generator never needs UI code.
 - Components live in `web/src/components/`, one per file.
+- The 3D viewport (`components/ModelScene.tsx`) is loaded on demand. three.js cannot read CSS variables, so its colors come from `useSceneColors.ts`, which copies the theme tokens. The build volume is in `web/src/bed.ts`.
 - Colors, spacing and type come from CSS variables in `web/src/styles.css`. Do not hard-code colors.
 - Panels must show a helpful empty state, never a blank area.
 - Keep keyboard focus visible and respect `prefers-reduced-motion`.

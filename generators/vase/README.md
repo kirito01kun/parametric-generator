@@ -7,10 +7,11 @@ a solid floor and a flat base.
 
 | Parameter | Range | Meaning |
 |---|---|---|
+| `build_volume` | tall, wide | Print box the vase must fit: `tall` 100 × 150 × 180 mm (default) or `wide` 180 × 150 × 100 mm. Decides the limits below |
 | `profile` | bulb, cylinder, tapered, amphora, bottle, hourglass | Silhouette (see below) |
-| `height_mm` | 40 to 90 | Overall height (the whole vase must stay inside 170 × 140 × 90 mm) |
-| `base_radius_mm` | 15 to 100 | Radius at the bottom |
-| `neck_radius_mm` | 10 to 100 | Radius at the top |
+| `height_mm` | 40 to 170 (tall) or 90 (wide) | Overall height (the whole vase must stay inside the safe size: 90 × 140 × 170 mm tall, 170 × 140 × 90 mm wide) |
+| `base_radius_mm` | 15 to 45 (tall) or 70 (wide) | Radius at the bottom |
+| `neck_radius_mm` | 10 to 45 (tall) or 70 (wide) | Radius at the top |
 | `bulge_mm` | -15 to 40 | Extra radius at the belly (bulb, amphora); waist depth for hourglass (uses the absolute value) |
 | `wall_mm` | 0.8 to 6 | Wall thickness, measured square to the wall (slanted walls and rib flanks are compensated) |
 | `floor_mm` | 1.2 to 15 | Floor thickness |
@@ -21,6 +22,7 @@ Profiles: **bulb** smooth base-to-neck curve with a mid-height bulge; **cylinder
 (neck and bulge ignored); **tapered** straight cone from base to neck; **amphora** low belly;
 **bottle** full-width body with a gentle shoulder up to the neck; **hourglass** waist at mid-height.
 
+A vase that does not fit the chosen box is refused with a "Too tall" or "Too wide" message (the bulge and ribs count towards the width).
 Combinations that leave less than 1 mm of inside radius are refused with a "Too narrow" message.
 
 ## Presets (`presets.json`)

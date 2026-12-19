@@ -16,12 +16,15 @@ from dataclasses import dataclass
 import numpy as np
 import trimesh
 
-# Every generated model must fit inside this box (X, Y, Z in mm), with a safety margin on every side
-# (brim/skirt, bed edges, slicer placement). Generators keep their parameter limits under the safe
-# size so it cannot be exceeded, and validate() enforces it as an error.
-PRINT_BOX_MM = (180.0, 150.0, 100.0)
-SAFETY_MARGIN_MM = 5.0  # per side
-SAFE_MAX_SIZE_MM = tuple(side - 2 * SAFETY_MARGIN_MM for side in PRINT_BOX_MM)  # (170, 140, 90)
+from .build_volume import DEFAULT_VOLUME, SAFETY_MARGIN_MM, print_box, safe_size  # noqa: F401
+
+# Every generated model must fit inside its print box (X, Y, Z in mm), with a safety margin on every
+# side (brim/skirt, bed edges, slicer placement). The box depends on the build volume variant
+# (build_volume.py); these constants are the default variant, used by generators without a
+# `build_volume` parameter. Generators keep their parameter limits under the safe size so it cannot
+# be exceeded, and validate() enforces it as an error: pass the variant's safe size as `build_volume`.
+PRINT_BOX_MM = print_box(DEFAULT_VOLUME)
+SAFE_MAX_SIZE_MM = safe_size(DEFAULT_VOLUME)  # (170, 140, 90)
 SAFE_MAX_XY_MM = min(SAFE_MAX_SIZE_MM[:2])  # for round shapes: the widest allowed diameter
 SAFE_MAX_HEIGHT_MM = SAFE_MAX_SIZE_MM[2]
 DEFAULT_BUILD_VOLUME_MM = SAFE_MAX_SIZE_MM

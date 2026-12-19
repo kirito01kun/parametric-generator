@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchSchema } from "./api";
-import { defaultValues, fieldsFromSchema, isDefault, type Field, type Value, type Values } from "./schema";
+import { clampValues, defaultValues, fieldsFromSchema, isDefault, type Field, type Value, type Values } from "./schema";
 
 export type ParametersState =
   | { status: "idle" }
@@ -22,6 +22,9 @@ export function useParameters(generatorId: string | null): Parameters {
   const [state, setState] = useState<ParametersState>({ status: "idle" });
   const [values, setValues] = useState<Values>({});
   const [attempt, setAttempt] = useState(0);
+  // The build volume the current fields (their maximums) were made for.
+  const builtFor = useRef<string | null>(null);
+  const volume = typeof values.build_volume === "string" ? values.build_volume : null;
 
   useEffect(() => {
     if (generatorId === null) {
@@ -36,7 +39,9 @@ export function useParameters(generatorId: string | null): Parameters {
       .then((schema) => {
         if (cancelled) return;
         const fields = fieldsFromSchema(schema);
-        setValues(defaultValues(fields));
+        const defaults = defaultValues(fields);
+        builtFor.current = typeof defaults.build_volume === "string" ? defaults.build_volume : null;
+        setValues(defaults);
         setState({ status: "ready", fields });
       })
       .catch(() => {
@@ -46,6 +51,26 @@ export function useParameters(generatorId: string | null): Parameters {
       cancelled = true;
     };
   }, [generatorId, attempt]);
+
+  // Picking another build volume changes the size limits: load them and pull values back inside.
+  useEffect(() => {
+    if (generatorId === null || state.status !== "ready" || volume === null || volume === builtFor.current) return;
+    let cancelled = false;
+    fetchSchema(generatorId, volume)
+      .then((schema) => {
+        if (cancelled) return;
+        const fields = fieldsFromSchema(schema);
+        builtFor.current = volume;
+        setValues((prev) => clampValues(fields, prev));
+        setState({ status: "ready", fields });
+      })
+      .catch(() => {
+        // keep the old limits; the API still refuses a size that does not fit
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [generatorId, state.status, volume]);
 
   const setValue = useCallback((key: string, value: Value) => {
     setValues((prev) => ({ ...prev, [key]: value }));
