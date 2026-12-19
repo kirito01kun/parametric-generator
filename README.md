@@ -118,7 +118,7 @@ inputs automatically:
 
 ```python
 class VaseParams(BaseModel):
-    height_mm: float = Field(150, ge=40, le=400, description="Overall height")
+    height_mm: float = Field(80, ge=40, le=90, description="Overall height")
     base_radius_mm: float = Field(35, ge=15, le=120)
     wall_mm: float = Field(1.6, ge=0.8, le=6)
     ...
@@ -146,7 +146,7 @@ UI shows and CI enforces:
 | Flat bottom on Z=0 | Contact area ≥ threshold |
 | Minimum wall thickness | ≥ 2 × nozzle width (default 0.8 mm) |
 | Overhang angle | Warn above 45° (allow per-generator override, e.g. vase-mode shapes) |
-| Build volume fit | Default 220 × 220 × 250 mm, configurable |
+| Size limit | Whole model inside the 180 × 150 × 100 mm print box with 5 mm to spare on every side: at most 170 × 140 × 90 mm. Error, not a warning |
 | Triangle budget | Warn above ~1.5M triangles (huge files hurt slicers and buyers) |
 
 Severity levels: **error** (blocks export), **warning** (shown to user).
@@ -161,7 +161,8 @@ How the checks are implemented (`core/parametric_generator/validate.py`):
 | `small_bed_contact` | warning | Under 25 mm2 of flat surface on Z = 0 |
 | `thin_wall` | warning below 0.8 mm, error below 0.4 mm | Wall thickness measured by shooting about 600 rays inward from sampled faces (fixed seed, repeatable). Takes about 2 s for 30k triangles; large meshes get fewer samples |
 | `overhang` | warning | 10 mm2 or more of surface leaning past 45° from vertical (faces on the bed excluded) |
-| `too_big`, `too_many_triangles` | warning | Build volume and triangle budget |
+| `too_big` | error | Larger than 170 × 140 × 90 mm (`SAFE_MAX_SIZE_MM`) |
+| `too_many_triangles` | warning | Triangle budget |
 
 The wall and overhang limits are keyword arguments of `validate()` (`min_wall_mm`,
 `overhang_limit_deg`, ...), so a caller can loosen or skip them (for example
@@ -328,7 +329,7 @@ Each milestone is small, shippable, and reviewable on its own.
 |---|---|---|
 | **M0** ✅ | Repo scaffold | Folder layout, tooling, `AGENTS.md`, this README (CI still to add) |
 | **M1** ✅ | Core contract + validation | `Generator`, registry, `validate.py` (all checks in section 5), STL export, tests |
-| **M2** 🟡 | Vase v0 (CLI only) | Profile, wall, floor, ribs, twist, exports valid STL. First version done; more profiles and presets to add, presets still need test prints |
+| **M2** ✅ | Vase v0 (CLI only) | Six profiles, wall, floor, ribs, twist, nine presets, exports valid STL. Presets still need test prints (physical) |
 | **M3** ✅ | **Empty UI shell** | Vite + React app, layout with empty panels, dark/light theme, no logic |
 | **M4** ✅ | API + generator list | UI sidebar lists generators from the API |
 | **M5** | Schema-driven form | Sliders/inputs auto-built from JSON Schema |
@@ -369,8 +370,7 @@ Each milestone is small, shippable, and reviewable on its own.
 
 ## 14. Getting started
 
-Current state: **M0, M1, M3 and M4 are done** (scaffold, core contract and validation, empty UI shell, generator list from the API) and **M2 has a
-first version** (vase generator, CLI, tests).
+Current state: **M0, M1, M3 and M4 are done** (scaffold, core contract and validation, empty UI shell, generator list from the API) and **M2 is done** (vase generator with six profiles and nine presets, CLI, tests; test prints still pending).
 The UI lists generators and can select one; settings, preview and export are next (M5-M7).
 
 ```bash
@@ -405,4 +405,4 @@ The sidebar lists the generators the API finds in `generators/`. API docs: http:
 
 ## 15. Next step
 
-Finish **M2**: more vase profiles and presets, and test-print the presets. Then **M5**: build the settings form in the UI from each generator's parameter schema.
+Test-print the vase presets (M2 definition of done). Then **M5**: build the settings form in the UI from each generator's parameter schema.

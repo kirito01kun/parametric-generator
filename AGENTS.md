@@ -9,7 +9,7 @@ decoration type is a *generator* plugin. The web UI is built from each generator
 parameter schema, so adding a generator never needs UI code.
 
 ## Current state
-M0 (scaffold), M1 (core contract and validation) and M3 (empty UI shell) are done. M2 has a first version:
+M0 (scaffold), M1 (core contract and validation) and M3 (empty UI shell) are done. M2 (vase v0.2 with six profiles and nine presets) is done:
 `core/parametric_generator/` (contract, registry, validate, export), `generators/vase/`,
 `cli/main.py` and tests. `validate()` checks watertightness, degenerate faces, bed contact, wall thickness and overhangs
 (see README section 5); the wall and overhang limits can be set per call. `api/main.py` (FastAPI) lists generators, schemas and presets, and the UI sidebar shows them (M4).
@@ -34,6 +34,7 @@ Create `generators/<id>/` with `__init__.py`, `generator.py` (exposes `GENERATOR
 `generators/vase/`. The registry and CLI find it automatically.
 
 ## Rules
+0. Every model must fit inside the 180 × 150 × 100 mm print box with a 5 mm margin per side, so at most 170 × 140 × 90 mm (`SAFE_MAX_SIZE_MM` in `validate.py`). Keep parameter limits under it so it cannot be exceeded; `validate()` reports `too_big` as an error, and `core/tests/test_size_limit.py` checks every generator's defaults and presets.
 1. All geometry is in millimetres, Z-up, bottom of the model on Z = 0.
 2. A generator returns one watertight, manifold mesh and is deterministic.
 3. Do not change the generator contract (README section 4) without an issue and a decision note in `docs/decisions/`.

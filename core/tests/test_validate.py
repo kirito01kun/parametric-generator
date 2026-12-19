@@ -130,3 +130,25 @@ def test_inside_out_mesh_skips_geometry_checks():
     codes = _codes(flipped)
     assert codes["bad_volume"] == "error"
     assert "thin_wall" not in codes and "overhang" not in codes
+
+
+def _block(x, y, z):
+    block = trimesh.creation.box(extents=(x, y, z))
+    block.apply_translation((0, 0, z / 2))
+    return block
+
+
+def test_safe_size_is_the_print_box_minus_a_margin_on_every_side():
+    from parametric_generator.validate import PRINT_BOX_MM, SAFE_MAX_SIZE_MM
+    assert PRINT_BOX_MM == (180.0, 150.0, 100.0)
+    assert SAFE_MAX_SIZE_MM == (170.0, 140.0, 90.0)
+
+
+def test_model_at_the_limit_passes_and_over_it_is_an_error():
+    assert "too_big" not in _codes(_block(170, 140, 90))
+    for size in [(170.5, 50, 50), (50, 140.5, 50), (50, 50, 90.5)]:
+        assert _codes(_block(*size))["too_big"] == "error"
+
+
+def test_size_error_blocks_export():
+    assert has_errors(validate(_block(180, 50, 50)))

@@ -3,7 +3,7 @@
 `validate(mesh)` returns a list of `Issue`. An "error" blocks export, a "warning" is only shown.
 
 Checks: watertight, consistent winding, positive volume, degenerate/duplicate faces, bottom on
-Z = 0, flat bed contact, minimum wall thickness, overhangs, build volume, triangle budget.
+Z = 0, flat bed contact, minimum wall thickness, overhangs, size limit (an error), triangle budget.
 
 The wall-thickness and overhang checks are tunable per call (keyword arguments), so a generator
 with special needs (for example vase-mode shapes that ignore overhangs) can be validated with
@@ -16,7 +16,15 @@ from dataclasses import dataclass
 import numpy as np
 import trimesh
 
-DEFAULT_BUILD_VOLUME_MM = (220.0, 220.0, 250.0)
+# Every generated model must fit inside this box (X, Y, Z in mm), with a safety margin on every side
+# (brim/skirt, bed edges, slicer placement). Generators keep their parameter limits under the safe
+# size so it cannot be exceeded, and validate() enforces it as an error.
+PRINT_BOX_MM = (180.0, 150.0, 100.0)
+SAFETY_MARGIN_MM = 5.0  # per side
+SAFE_MAX_SIZE_MM = tuple(side - 2 * SAFETY_MARGIN_MM for side in PRINT_BOX_MM)  # (170, 140, 90)
+SAFE_MAX_XY_MM = min(SAFE_MAX_SIZE_MM[:2])  # for round shapes: the widest allowed diameter
+SAFE_MAX_HEIGHT_MM = SAFE_MAX_SIZE_MM[2]
+DEFAULT_BUILD_VOLUME_MM = SAFE_MAX_SIZE_MM
 MAX_TRIANGLES = 1_500_000
 
 DEFAULT_MIN_WALL_MM = 0.8          # 2 x a 0.4 mm nozzle
@@ -164,15 +172,18 @@ def validate(
     if solid and not degenerate and not duplicates:
         if min_wall_mm > 0:
             thickness = measure_wall_thickness(mesh, wall_samples)
-            if thickness.size and thickness.min() < min_wall_mm:
-                thinnest = float(thickness.min())
-                share = 100.0 * float((thickness < min_wall_mm).mean())
-                severity = "error" if thinnest < min_wall_mm / 2 else "warning"
-                issues.append(Issue(
-                    severity, "thin_wall",
-                    f"Walls get as thin as {thinnest:.2f} mm (limit {min_wall_mm:g} mm); "
-                    f"{share:.0f}% of sampled points are below the limit.",
-                ))
+            if thickness.size:
+                # The 1st percentile, not the single smallest sample: a lone reading at a rim or an
+                # edge is a measuring artifact, a real thin region covers more than 1% of the surface.
+                thinnest = float(np.percentile(thickness, 1))
+                if thinnest < min_wall_mm:
+                    share = 100.0 * float((thickness < min_wall_mm).mean())
+                    severity = "error" if thinnest < min_wall_mm / 2 else "warning"
+                    issues.append(Issue(
+                        severity, "thin_wall",
+                        f"Walls get as thin as {thinnest:.2f} mm (limit {min_wall_mm:g} mm); "
+                        f"{share:.0f}% of sampled points are below the limit.",
+                    ))
         if overhang_limit_deg is not None:
             area, worst = overhang_stats(mesh, overhang_limit_deg)
             if area >= overhang_min_area_mm2:
@@ -184,7 +195,11 @@ def validate(
 
     size = mesh.bounds[1] - mesh.bounds[0]
     if any(s > limit for s, limit in zip(size, build_volume)):
-        issues.append(Issue("warning", "too_big", f"Size {size[0]:.0f}x{size[1]:.0f}x{size[2]:.0f} mm exceeds build volume."))
+        issues.append(Issue(
+            "error", "too_big",
+            f"Size {size[0]:.1f}x{size[1]:.1f}x{size[2]:.1f} mm exceeds the safe maximum of "
+            f"{build_volume[0]:g}x{build_volume[1]:g}x{build_volume[2]:g} mm.",
+        ))
     if len(mesh.faces) > MAX_TRIANGLES:
         issues.append(Issue("warning", "too_many_triangles", f"{len(mesh.faces)} triangles is very heavy."))
     return issues

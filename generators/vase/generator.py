@@ -1,24 +1,39 @@
-"""Vase Maker v0: a hollow vase (surface of revolution) with optional ribs and twist.
+"""Vase Maker v0.2: a hollow vase (surface of revolution) with a choice of profile, ribs and twist.
 
 Outer radius at height z and angle theta:
     R(z, theta) = profile(t) + 0.5 * rib_depth * sin(ribs * (theta + twist * t)),   t = z / height
-The inside is the outer surface moved inward by wall_mm (a radial offset, good for gentle ribs),
-with a solid floor of floor_mm. Twist only shows when ribs > 0.
+The inside is the outer surface moved inward by wall_mm measured square to the wall (so slanted
+walls keep their thickness; ribs are ignored for this), with a solid floor of floor_mm.
+Twist only shows when ribs > 0.
+
+Profiles (all use base/neck radius, some use bulge_mm):
+    bulb       smooth base-to-neck curve plus a bulge at mid-height (the v0 shape)
+    cylinder   straight sides at the base radius (neck and bulge ignored)
+    tapered    straight cone from base radius to neck radius (bulge ignored)
+    amphora    like bulb, but the belly sits a little below mid-height (about 40%)
+    bottle     full-width body, then a gentle shoulder up to the neck (bulge ignored)
+    hourglass  base to neck with a waist at mid-height; the waist depth is |bulge_mm|
 """
 from __future__ import annotations
+
+from typing import Literal
 
 import numpy as np
 import trimesh
 from pydantic import BaseModel, Field, model_validator
 
 from parametric_generator.contract import Generator
+from parametric_generator.validate import SAFE_MAX_HEIGHT_MM, SAFE_MAX_XY_MM
 
 
 class VaseParams(BaseModel):
-    height_mm: float = Field(150, ge=40, le=250, description="Overall height")
-    base_radius_mm: float = Field(35, ge=15, le=100, description="Radius at the bottom")
-    neck_radius_mm: float = Field(22, ge=10, le=100, description="Radius at the top")
-    bulge_mm: float = Field(12, ge=-15, le=40, description="Extra radius at mid-height (negative = waist)")
+    profile: Literal["bulb", "cylinder", "tapered", "amphora", "bottle", "hourglass"] = Field(
+        "bulb", description="Overall silhouette"
+    )
+    height_mm: float = Field(80, ge=40, le=SAFE_MAX_HEIGHT_MM, description="Overall height")
+    base_radius_mm: float = Field(35, ge=15, le=SAFE_MAX_XY_MM / 2, description="Radius at the bottom")
+    neck_radius_mm: float = Field(22, ge=10, le=SAFE_MAX_XY_MM / 2, description="Radius at the top")
+    bulge_mm: float = Field(12, ge=-15, le=30, description="Extra radius at mid-height (negative = waist)")
     wall_mm: float = Field(1.6, ge=0.8, le=6, description="Wall thickness")
     floor_mm: float = Field(3.0, ge=1.2, le=15, description="Floor thickness")
     ribs: int = Field(0, ge=0, le=24, description="Number of vertical ribs (0 = smooth)")
@@ -29,27 +44,76 @@ class VaseParams(BaseModel):
 
     @model_validator(mode="after")
     def _walls_must_fit(self):
-        t = np.linspace(0, 1, 200)
-        smallest = _profile(self, t).min() - self.rib_depth_mm / 2
-        if smallest - self.wall_mm < 1.0:
+        t = np.linspace(0, 1, 200)[:, None]
+        widest = 2 * (_profile(self, t) + (self.rib_depth_mm / 2 if self.ribs else 0)).max()
+        if widest > SAFE_MAX_XY_MM - 0.5:
             raise ValueError(
-                f"Too narrow: smallest radius {smallest:.1f} mm leaves less than 1 mm inside a "
-                f"{self.wall_mm} mm wall. Increase radii or reduce wall, bulge or rib depth."
+                f"Too wide: the vase would be {widest:.1f} mm across; the safe maximum is "
+                f"{SAFE_MAX_XY_MM:g} mm. Reduce the radii, bulge or rib depth."
+            )
+        theta = np.linspace(0, 2 * np.pi, 120, endpoint=False)[None, :]
+        smallest = (_outer_radius(self, t, theta) - self.wall_mm * _wall_factor(self, t, theta)).min()
+        if smallest < 1.0:
+            raise ValueError(
+                f"Too narrow: a {self.wall_mm} mm wall leaves an inside radius of only {smallest:.1f} mm "
+                f"(needs 1 mm). Increase radii or reduce wall, bulge or rib depth."
             )
         return self
 
 
+def _smoothstep(x: np.ndarray) -> np.ndarray:
+    x = np.clip(x, 0.0, 1.0)
+    return x * x * (3 - 2 * x)
+
+
 def _profile(p: VaseParams, t: np.ndarray) -> np.ndarray:
-    smooth = t * t * (3 - 2 * t)
-    return p.base_radius_mm + (p.neck_radius_mm - p.base_radius_mm) * smooth + p.bulge_mm * np.sin(np.pi * t)
+    base, neck, bulge = p.base_radius_mm, p.neck_radius_mm, p.bulge_mm
+    smooth = _smoothstep(t)
+    if p.profile == "cylinder":
+        return base + 0 * t
+    if p.profile == "tapered":
+        return base + (neck - base) * t
+    if p.profile == "amphora":
+        return base + (neck - base) * smooth + bulge * np.sin(np.pi * t ** 0.8)
+    if p.profile == "bottle":
+        return base + (neck - base) * _smoothstep((t - 0.5) / 0.4)
+    if p.profile == "hourglass":
+        return base + (neck - base) * smooth - abs(bulge) * np.sin(np.pi * t)
+    return base + (neck - base) * smooth + bulge * np.sin(np.pi * t)  # bulb
+
+
+def _rib_term(p: VaseParams, t: np.ndarray, theta: np.ndarray) -> np.ndarray:
+    if not p.ribs:
+        return 0.0 * (t + theta)
+    return 0.5 * p.rib_depth_mm * np.sin(p.ribs * (theta + np.radians(p.twist_deg) * t))
+
+
+def _outer_radius(p: VaseParams, t: np.ndarray, theta: np.ndarray) -> np.ndarray:
+    return _profile(p, t) + _rib_term(p, t, theta)
+
+
+def _wall_factor(p: VaseParams, t: np.ndarray, theta: np.ndarray) -> np.ndarray:
+    """sqrt(1 + gradient^2) of the outer radius: how much further to move inward (radially) so the
+    wall is wall_mm thick square to its surface, on slanted walls and on rib flanks. Capped at 3."""
+    h = 1e-4
+    t1, t0 = np.clip(t + h, 0, 1), np.clip(t - h, 0, 1)
+    dz = (_profile(p, t1) - _profile(p, t0)) / ((t1 - t0) * p.height_mm)
+    around = 0.0 * theta
+    if p.ribs:
+        phase = p.ribs * (theta + np.radians(p.twist_deg) * t)
+        slope = 0.5 * p.rib_depth_mm * p.ribs * np.cos(phase)
+        dz = dz + slope * np.radians(p.twist_deg) / p.height_mm
+        around = slope / _outer_radius(p, t, theta)
+    return np.minimum(np.sqrt(1 + dz ** 2 + around ** 2), 3.0)
 
 
 def _surface(p: VaseParams, z: np.ndarray, theta: np.ndarray, inset: float) -> np.ndarray:
     """Ring points, shape (len(z), len(theta), 3)."""
     t = (z / p.height_mm)[:, None]
-    radius = _profile(p, t) - inset
-    if p.ribs:
-        radius = radius + 0.5 * p.rib_depth_mm * np.sin(p.ribs * (theta[None, :] + np.radians(p.twist_deg) * t))
+    th = theta[None, :]
+    radius = _outer_radius(p, t, th)
+    if inset:
+        radius = radius - inset * _wall_factor(p, t, th)
     x = radius * np.cos(theta)[None, :]
     y = radius * np.sin(theta)[None, :]
     zz = np.broadcast_to(z[:, None], x.shape)
@@ -68,7 +132,7 @@ def _band(lower: np.ndarray, upper: np.ndarray, n: int, outward: bool) -> list:
 class VaseGenerator(Generator):
     id = "vase"
     name = "Vase Maker"
-    version = "0.1.0"
+    version = "0.2.0"
     Params = VaseParams
 
     def build(self, params: VaseParams) -> trimesh.Trimesh:

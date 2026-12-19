@@ -1,5 +1,11 @@
 {
   "classic": {},
-  "ribbed-cylinder": {"base_radius_mm": 30, "neck_radius_mm": 30, "bulge_mm": 0, "ribs": 12, "rib_depth_mm": 2.5},
-  "twisted-tulip": {"height_mm": 170, "base_radius_mm": 28, "neck_radius_mm": 26, "bulge_mm": 14, "ribs": 8, "rib_depth_mm": 4, "twist_deg": 120}
+  "ribbed-cylinder": {"profile": "cylinder", "height_mm": 85, "base_radius_mm": 30, "ribs": 12, "rib_depth_mm": 2.5},
+  "twisted-tulip": {"height_mm": 90, "base_radius_mm": 28, "neck_radius_mm": 26, "bulge_mm": 14, "ribs": 8, "rib_depth_mm": 4, "twist_deg": 120},
+  "amphora": {"profile": "amphora", "height_mm": 90, "base_radius_mm": 28, "neck_radius_mm": 18, "bulge_mm": 10},
+  "slim-bottle": {"profile": "bottle", "height_mm": 90, "base_radius_mm": 24, "neck_radius_mm": 11},
+  "bud-vase": {"profile": "bottle", "height_mm": 70, "base_radius_mm": 26, "neck_radius_mm": 12, "wall_mm": 1.2},
+  "hourglass-twist": {"profile": "hourglass", "height_mm": 90, "base_radius_mm": 38, "neck_radius_mm": 34, "bulge_mm": 16, "ribs": 10, "rib_depth_mm": 3, "twist_deg": -90},
+  "tapered-ribbed": {"profile": "tapered", "height_mm": 85, "base_radius_mm": 24, "neck_radius_mm": 42, "ribs": 16, "rib_depth_mm": 2, "twist_deg": 60},
+  "fluted-column": {"profile": "cylinder", "height_mm": 90, "base_radius_mm": 28, "ribs": 20, "rib_depth_mm": 3}
 }
