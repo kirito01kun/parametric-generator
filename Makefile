@@ -1,5 +1,5 @@
 # Only the web targets work until the core and API exist (M1+).
-.PHONY: web-setup web-dev web-build share apply undo
+.PHONY: web-setup web-dev web-build py-setup test share apply undo
 
 web-setup:
 	cd web && npm install
@@ -9,6 +9,12 @@ web-dev:
 
 web-build:
 	cd web && npm run build
+
+py-setup:
+	pip install -r requirements.txt
+
+test:
+	python -m pytest
 
 # Two-way zip sync, see tools/README.md
 share:

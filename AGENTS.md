@@ -9,17 +9,26 @@ decoration type is a *generator* plugin. The web UI is built from each generator
 parameter schema, so adding a generator never needs UI code.
 
 ## Current state
-M0 (scaffold) and M3 (empty UI shell) are done. `core/`, `api/`, `cli/` and
-`generators/` are placeholders. Work follows the roadmap in README section 11,
-one milestone per pull request.
+M0 (scaffold) and M3 (empty UI shell) are done. M1/M2 have a minimal first version:
+`core/parametric_generator/` (contract, registry, validate, export), `generators/vase/`,
+`cli/main.py` and tests. `api/` is still a placeholder and the UI is not connected yet.
+Work follows the roadmap in README section 11, one milestone per pull request.
 
 ## Commands
+- `make py-setup` — install Python dependencies (`pip install -r requirements.txt`)
+- `make test` — run all Python tests (pytest)
+- `python cli/main.py list` / `python cli/main.py export vase --preset twisted-tulip -o out/tulip.stl`
 - `make web-setup` — install web dependencies
 - `make web-dev` — run the UI on http://localhost:5173
 - `make web-build` — type-check and build the UI
 - `make share` — pack a clean zip to share (details in `tools/README.md`)
 - `make apply ZIP=file.zip` — apply an updated zip to the project
 - `make undo` — revert the last apply
+
+## Adding a generator
+Create `generators/<id>/` with `__init__.py`, `generator.py` (exposes `GENERATOR`, a subclass of
+`Generator` with a Pydantic `Params` model), `presets.json` and `tests/`. Copy the pattern from
+`generators/vase/`. The registry and CLI find it automatically.
 
 ## Rules
 1. All geometry is in millimetres, Z-up, bottom of the model on Z = 0.

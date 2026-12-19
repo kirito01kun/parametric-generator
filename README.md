@@ -54,7 +54,8 @@ parametric-generator/
 ├─ README.md
 ├─ AGENTS.md                  # Rules for AI agents and new contributors
 ├─ LICENSE
-├─ pyproject.toml
+├─ requirements.txt           # Python dependencies
+├─ pytest.ini
 ├─ .github/workflows/ci.yml
 ├─ core/                      # Shared library (no UI, no web)
 │  ├─ parametric_generator/
@@ -306,8 +307,8 @@ Each milestone is small, shippable, and reviewable on its own.
 | # | Milestone | Outcome |
 |---|---|---|
 | **M0** ✅ | Repo scaffold | Folder layout, tooling, `AGENTS.md`, this README (CI still to add) |
-| **M1** | Core contract + validation | `Generator`, registry, `validate.py`, STL export, tests |
-| **M2** | Vase v0 (CLI only) | Cylinder/bulb profile, wall, floor, exports valid STL |
+| **M1** 🟡 | Core contract + validation | `Generator`, registry, `validate.py`, STL export, tests. Minimal v0 done; wall-thickness and overhang checks still to add |
+| **M2** 🟡 | Vase v0 (CLI only) | Profile, wall, floor, ribs, twist, exports valid STL. First version done; presets still need test prints |
 | **M3** ✅ | **Empty UI shell** | Vite + React app, layout with empty panels, dark/light theme, no logic |
 | **M4** | API + generator list | UI sidebar lists generators from the API |
 | **M5** | Schema-driven form | Sliders/inputs auto-built from JSON Schema |
@@ -348,8 +349,9 @@ Each milestone is small, shippable, and reviewable on its own.
 
 ## 14. Getting started
 
-Current state: **M0 and M3 are done**. Only the empty UI shell runs; the core, API,
-generators and CLI folders are placeholders.
+Current state: **M0 and M3 are done** (scaffold, empty UI shell) and **M1/M2 have a minimal
+first version** (generator contract, registry, basic validation, vase generator, CLI, tests).
+The API is still a placeholder and the UI does not talk to the generators yet.
 
 ```bash
 cd web
@@ -360,19 +362,22 @@ npm run build      # type-check + production build
 
 Sharing the project as a zip and applying an updated one: see section 9.1.
 
-Once the core and API exist (M1 onwards), these become available:
+Python side (needs Python 3.10+):
 
 ```bash
-make setup        # python env + web dependencies
-make test         # run all tests
-make dev          # API on :8000, UI on :5173
-parametric-generator export vase --preset twisted-tulip --out out/
+pip install -r requirements.txt     # or: make py-setup
+python -m pytest                    # or: make test
+python cli/main.py list
+python cli/main.py export vase --preset twisted-tulip -o out/tulip.stl
+python cli/main.py export vase --set height_mm=180 --set ribs=10 -o out/custom.stl
 ```
+
+Planned for later (API milestone): `make dev` to run the API on :8000 and the UI on :5173.
 
 ---
 
 ## 15. Next step
 
-**M1: core contract + validation.** Implement `Generator`, the registry, `validate.py`
-and STL export in `core/`, with tests. Then **M2** adds the vase as a CLI-only generator,
-and **M4** connects the UI sidebar to the API.
+Finish **M1/M2**: add wall-thickness and overhang checks to `validate.py`, more vase
+profiles and presets, and test-print the presets. Then **M4** connects the UI sidebar to the
+API (FastAPI exposing `GET /generators`, parameter schemas, preview and export).
