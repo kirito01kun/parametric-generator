@@ -207,6 +207,93 @@ code {
   padding: 4px 10px;
 }
 
+/* Parameter form (built from the generator's schema) */
+.section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.section__head .btn--inline {
+  margin-top: 0;
+}
+
+.btn--ghost:disabled {
+  color: var(--disabled-ink);
+  cursor: not-allowed;
+}
+
+.params {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.param__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.param__label {
+  font-weight: 600;
+}
+
+.param__box {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.param__number,
+.param__select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 3px 8px;
+}
+
+.param__number {
+  width: 78px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.param__number[aria-invalid="true"] {
+  border-color: var(--pen);
+}
+
+.param__unit {
+  min-width: 2.4ch;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.param__slider {
+  width: 100%;
+  margin: var(--space-1) 0 0;
+  accent-color: var(--pen);
+}
+
+.param__hint,
+.param__error {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.param__error:empty {
+  display: none;
+}
+
+.param__error {
+  color: var(--ink);
+}
+
 /* Viewport: the one expressive area, a drafting grid with a dimensioned vase outline */
 .viewport {
   position: relative;

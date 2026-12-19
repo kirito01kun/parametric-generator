@@ -332,7 +332,7 @@ Each milestone is small, shippable, and reviewable on its own.
 | **M2** ✅ | Vase v0 (CLI only) | Six profiles, wall, floor, ribs, twist, nine presets, exports valid STL. Presets still need test prints (physical) |
 | **M3** ✅ | **Empty UI shell** | Vite + React app, layout with empty panels, dark/light theme, no logic |
 | **M4** ✅ | API + generator list | UI sidebar lists generators from the API |
-| **M5** | Schema-driven form | Sliders/inputs auto-built from JSON Schema |
+| **M5** ✅ | Schema-driven form | Sliders/inputs auto-built from JSON Schema (number, integer, enum, boolean), reset to defaults, range clamping |
 | **M6** | 3D preview | Live mesh in viewport, orbit controls, grid, scale indicator |
 | **M7** | Export + validation panel | Download STL, show errors/warnings |
 | **M8** | Vase modulations | Twist, ribs, waves, fluting, polygonal sides (one PR each) |
@@ -370,14 +370,15 @@ Each milestone is small, shippable, and reviewable on its own.
 
 ## 14. Getting started
 
-Current state: **M0, M1, M3 and M4 are done** (scaffold, core contract and validation, empty UI shell, generator list from the API) and **M2 is done** (vase generator with six profiles and nine presets, CLI, tests; test prints still pending).
-The UI lists generators and can select one; settings, preview and export are next (M5-M7).
+Current state: **M0, M1, M3, M4 and M5 are done** (scaffold, core contract and validation, empty UI shell, generator list from the API) and **M2 is done** (vase generator with six profiles and nine presets, CLI, tests; test prints still pending).
+The UI lists generators, builds the settings form from the schema, and keeps the values in state; preview and export are next (M6-M7).
 
 ```bash
 cd web
 npm install
 npm run dev        # UI on http://localhost:5173
 npm run build      # type-check + production build
+npm test            # unit tests (vitest)
 ```
 
 Sharing the project as a zip and applying an updated one: see section 9.1.
@@ -405,4 +406,4 @@ The sidebar lists the generators the API finds in `generators/`. API docs: http:
 
 ## 15. Next step
 
-Test-print the vase presets (M2 definition of done). Then **M5**: build the settings form in the UI from each generator's parameter schema.
+Test-print the vase presets (M2 definition of done). Then **M6**: the live 3D preview (`POST /generators/{id}/preview` plus a three.js viewport fed by the form values).

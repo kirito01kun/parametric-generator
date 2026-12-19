@@ -5,6 +5,7 @@ import Viewport from "./components/Viewport";
 import ParameterPanel from "./components/ParameterPanel";
 import { useTheme } from "./useTheme";
 import { useGenerators } from "./useGenerators";
+import { useParameters } from "./useParameters";
 
 export default function App() {
   const [theme, toggleTheme] = useTheme();
@@ -15,6 +16,8 @@ export default function App() {
     loadState.status === "ready"
       ? loadState.generators.find((g) => g.id === selectedId) ?? null
       : null;
+
+  const params = useParameters(selected?.id ?? null);
 
   return (
     <div className="app">
@@ -27,7 +30,7 @@ export default function App() {
           onRetry={reload}
         />
         <Viewport generator={selected} />
-        <ParameterPanel generator={selected} />
+        <ParameterPanel generator={selected} params={params} />
       </main>
     </div>
   );

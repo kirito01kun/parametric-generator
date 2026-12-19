@@ -1,5 +1,5 @@
 # Only the web targets work until the core and API exist (M1+).
-.PHONY: web-setup web-dev web-build api-dev py-setup test share apply undo
+.PHONY: web-setup web-dev web-build web-test api-dev py-setup test share apply undo
 
 web-setup:
 	cd web && npm install
@@ -9,6 +9,9 @@ web-dev:
 
 web-build:
 	cd web && npm run build
+
+web-test:
+	cd web && npm test
 
 # run the API on :8000 (start it before web-dev)
 api-dev:
