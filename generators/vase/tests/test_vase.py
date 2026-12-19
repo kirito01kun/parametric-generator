@@ -37,3 +37,14 @@ def test_thicker_wall_means_more_material():
 def test_too_narrow_is_rejected_with_clear_message():
     with pytest.raises(ValueError, match="Too narrow"):
         VaseParams(neck_radius_mm=10, bulge_mm=-15, wall_mm=6)
+
+
+@pytest.mark.parametrize("name", sorted(PRESETS))
+def test_presets_have_no_warnings(name):
+    mesh = GENERATOR.build(VaseParams(**PRESETS[name]))
+    assert validate(mesh) == []
+
+
+def test_slanted_thin_wall_is_caught():
+    mesh = GENERATOR.build(VaseParams(wall_mm=0.8, bulge_mm=25))
+    assert any(i.code == "thin_wall" for i in validate(mesh))

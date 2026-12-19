@@ -151,6 +151,23 @@ UI shows and CI enforces:
 
 Severity levels: **error** (blocks export), **warning** (shown to user).
 
+How the checks are implemented (`core/parametric_generator/validate.py`):
+
+| Issue code | Severity | Rule |
+|---|---|---|
+| `not_watertight`, `bad_winding`, `bad_volume` | error | Closed, consistently oriented mesh with positive volume |
+| `degenerate_faces`, `duplicate_faces` | error | No zero-area or repeated triangles |
+| `not_on_bed` | error | Lowest point at Z = 0 (±0.01 mm) |
+| `small_bed_contact` | warning | Under 25 mm2 of flat surface on Z = 0 |
+| `thin_wall` | warning below 0.8 mm, error below 0.4 mm | Wall thickness measured by shooting about 600 rays inward from sampled faces (fixed seed, repeatable). Takes about 2 s for 30k triangles; large meshes get fewer samples |
+| `overhang` | warning | 10 mm2 or more of surface leaning past 45° from vertical (faces on the bed excluded) |
+| `too_big`, `too_many_triangles` | warning | Build volume and triangle budget |
+
+The wall and overhang limits are keyword arguments of `validate()` (`min_wall_mm`,
+`overhang_limit_deg`, ...), so a caller can loosen or skip them (for example
+`overhang_limit_deg=None` for vase-mode shapes) without changing the generator contract.
+If the geometry is already broken (open, inside-out, degenerate), the wall and overhang checks are skipped.
+
 ---
 
 ## 6. The Vase Maker (first generator)
@@ -209,6 +226,9 @@ as JSON. These double as **regression fixtures** and as **listing content**.
 ---
 
 ## 7. API (FastAPI)
+
+All paths are under `/api` (the UI dev server forwards `/api` to the API on port 8000).
+**Built so far:** the first three. The rest are planned.
 
 | Endpoint | Purpose |
 |---|---|
@@ -307,10 +327,10 @@ Each milestone is small, shippable, and reviewable on its own.
 | # | Milestone | Outcome |
 |---|---|---|
 | **M0** ✅ | Repo scaffold | Folder layout, tooling, `AGENTS.md`, this README (CI still to add) |
-| **M1** 🟡 | Core contract + validation | `Generator`, registry, `validate.py`, STL export, tests. Minimal v0 done; wall-thickness and overhang checks still to add |
-| **M2** 🟡 | Vase v0 (CLI only) | Profile, wall, floor, ribs, twist, exports valid STL. First version done; presets still need test prints |
+| **M1** ✅ | Core contract + validation | `Generator`, registry, `validate.py` (all checks in section 5), STL export, tests |
+| **M2** 🟡 | Vase v0 (CLI only) | Profile, wall, floor, ribs, twist, exports valid STL. First version done; more profiles and presets to add, presets still need test prints |
 | **M3** ✅ | **Empty UI shell** | Vite + React app, layout with empty panels, dark/light theme, no logic |
-| **M4** | API + generator list | UI sidebar lists generators from the API |
+| **M4** ✅ | API + generator list | UI sidebar lists generators from the API |
 | **M5** | Schema-driven form | Sliders/inputs auto-built from JSON Schema |
 | **M6** | 3D preview | Live mesh in viewport, orbit controls, grid, scale indicator |
 | **M7** | Export + validation panel | Download STL, show errors/warnings |
@@ -349,9 +369,9 @@ Each milestone is small, shippable, and reviewable on its own.
 
 ## 14. Getting started
 
-Current state: **M0 and M3 are done** (scaffold, empty UI shell) and **M1/M2 have a minimal
-first version** (generator contract, registry, basic validation, vase generator, CLI, tests).
-The API is still a placeholder and the UI does not talk to the generators yet.
+Current state: **M0, M1, M3 and M4 are done** (scaffold, core contract and validation, empty UI shell, generator list from the API) and **M2 has a
+first version** (vase generator, CLI, tests).
+The UI lists generators and can select one; settings, preview and export are next (M5-M7).
 
 ```bash
 cd web
@@ -372,12 +392,17 @@ python cli/main.py export vase --preset twisted-tulip -o out/tulip.stl
 python cli/main.py export vase --set height_mm=180 --set ribs=10 -o out/custom.stl
 ```
 
-Planned for later (API milestone): `make dev` to run the API on :8000 and the UI on :5173.
+See the generator in the web app (two terminals, from the project root):
+
+```bash
+make api-dev                         # terminal 1: API on http://localhost:8000
+cd web && npm install && npm run dev # terminal 2: UI on http://localhost:5173
+```
+
+The sidebar lists the generators the API finds in `generators/`. API docs: http://localhost:8000/docs
 
 ---
 
 ## 15. Next step
 
-Finish **M1/M2**: add wall-thickness and overhang checks to `validate.py`, more vase
-profiles and presets, and test-print the presets. Then **M4** connects the UI sidebar to the
-API (FastAPI exposing `GET /generators`, parameter schemas, preview and export).
+Finish **M2**: more vase profiles and presets, and test-print the presets. Then **M5**: build the settings form in the UI from each generator's parameter schema.

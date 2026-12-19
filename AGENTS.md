@@ -9,12 +9,15 @@ decoration type is a *generator* plugin. The web UI is built from each generator
 parameter schema, so adding a generator never needs UI code.
 
 ## Current state
-M0 (scaffold) and M3 (empty UI shell) are done. M1/M2 have a minimal first version:
+M0 (scaffold), M1 (core contract and validation) and M3 (empty UI shell) are done. M2 has a first version:
 `core/parametric_generator/` (contract, registry, validate, export), `generators/vase/`,
-`cli/main.py` and tests. `api/` is still a placeholder and the UI is not connected yet.
+`cli/main.py` and tests. `validate()` checks watertightness, degenerate faces, bed contact, wall thickness and overhangs
+(see README section 5); the wall and overhang limits can be set per call. `api/main.py` (FastAPI) lists generators, schemas and presets, and the UI sidebar shows them (M4).
+Settings form, preview and export are not built yet (M5-M7).
 Work follows the roadmap in README section 11, one milestone per pull request.
 
 ## Commands
+- `make api-dev` — run the API on http://localhost:8000 (start it before `make web-dev`)
 - `make py-setup` — install Python dependencies (`pip install -r requirements.txt`)
 - `make test` — run all Python tests (pytest)
 - `python cli/main.py list` / `python cli/main.py export vase --preset twisted-tulip -o out/tulip.stl`

@@ -1,3 +1,5 @@
+import type { GeneratorInfo } from "../api";
+
 type SectionProps = { title: string; lead: string; body: string };
 
 function Section({ title, lead, body }: SectionProps) {
@@ -15,7 +17,9 @@ function Section({ title, lead, body }: SectionProps) {
   );
 }
 
-export default function ParameterPanel() {
+type Props = { generator: GeneratorInfo | null };
+
+export default function ParameterPanel({ generator }: Props) {
   return (
     <aside className="panel panel--right" aria-labelledby="parameters-title">
       <h2 id="parameters-title" className="panel__title">
@@ -23,8 +27,12 @@ export default function ParameterPanel() {
       </h2>
       <Section
         title="Settings"
-        lead="No settings to show"
-        body="Sliders and inputs appear when you pick a generator."
+        lead={generator ? `${generator.name} selected` : "No settings to show"}
+        body={
+          generator
+            ? "Sliders for its settings are not built yet. They come in the next step."
+            : "Sliders and inputs appear when you pick a generator."
+        }
       />
       <Section
         title="Presets"

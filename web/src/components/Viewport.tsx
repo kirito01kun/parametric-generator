@@ -1,4 +1,8 @@
-export default function Viewport() {
+import type { GeneratorInfo } from "../api";
+
+type Props = { generator: GeneratorInfo | null };
+
+export default function Viewport({ generator }: Props) {
   return (
     <section className="viewport" aria-label="3D preview">
       <div className="viewport__grid" aria-hidden="true" />
@@ -25,8 +29,17 @@ export default function Viewport() {
           <line x1="82" y1="258" x2="82" y2="274" className="dr-dim" />
           <line x1="138" y1="258" x2="138" y2="274" className="dr-dim" />
         </svg>
-        <p className="empty__lead">Nothing to preview</p>
-        <p className="empty__body">Pick a generator to see its shape here.</p>
+        {generator ? (
+          <>
+            <p className="empty__lead">{generator.name}</p>
+            <p className="empty__body">The 3D preview is not built yet. It comes in a later step.</p>
+          </>
+        ) : (
+          <>
+            <p className="empty__lead">Nothing to preview</p>
+            <p className="empty__body">Pick a generator to see its shape here.</p>
+          </>
+        )}
       </div>
     </section>
   );
