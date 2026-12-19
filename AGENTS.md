@@ -17,6 +17,9 @@ one milestone per pull request.
 - `make web-setup` — install web dependencies
 - `make web-dev` — run the UI on http://localhost:5173
 - `make web-build` — type-check and build the UI
+- `make share` — pack a clean zip to share (details in `tools/README.md`)
+- `make apply ZIP=file.zip` — apply an updated zip to the project
+- `make undo` — revert the last apply
 
 ## Rules
 1. All geometry is in millimetres, Z-up, bottom of the model on Z = 0.
@@ -36,3 +39,18 @@ one milestone per pull request.
 - Colors, spacing and type come from CSS variables in `web/src/styles.css`. Do not hard-code colors.
 - Panels must show a helpful empty state, never a blank area.
 - Keep keyboard focus visible and respect `prefers-reduced-motion`.
+
+## Returning your work as a zip
+If you were given the project as a zip (made by `tools/share_sync.py pack`) and you cannot push
+to git, send your changes back as a zip so the owner can apply them with `share_sync.py apply`:
+
+1. Keep the same top-level folder name and the same relative paths as in the zip you received.
+2. Keep `.share-manifest.json` in the zip untouched. It lets the owner's tool see exactly which
+   files you changed and protects their newer local edits.
+3. Include the files you changed or created. Including untouched files is harmless but unnecessary.
+4. To remove a file, list its path (one per line) in `DELETED.txt` at the project root of the zip.
+   Renaming a file means: add the new path and list the old path in `DELETED.txt`.
+5. Never include `node_modules/`, `dist/`, `.venv/`, caches, `.env` or keys, or exported model files
+   (`.stl`, `.3mf`, ...). They are blocked on apply anyway.
+6. Do not edit `tools/share_sync.py` unless the task is about that script.
+7. In your reply, list the files you changed and how to test them.

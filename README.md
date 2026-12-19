@@ -78,6 +78,7 @@ parametric-generator/
 ├─ web/                       # React UI
 │  ├─ src/
 │  └─ package.json
+├─ tools/                     # Helper scripts (share_sync.py: zip pack/apply/undo)
 ├─ cli/                       # `parametric-generator export vase --preset tall --out out/`
 ├─ docs/
 │  ├─ architecture.md
@@ -261,6 +262,30 @@ form → 3D preview → export → validation panel → presets → curve editor
 - What a PR must include: code, tests, preset, README entry, gallery render
 - Do-not list: changing the contract, adding heavy dependencies without an issue, committing large binaries outside `gallery/`
 
+### 9.1 Sharing the project as a zip (pack / apply / undo)
+
+When you work with an AI or developer by passing a zip back and forth, use
+`tools/share_sync.py` (Python 3.9+, nothing to install). Full guide: `tools/README.md`.
+
+```bash
+python tools/share_sync.py pack                          # 1. make a clean zip to share
+# ... the other side works and sends back updated.zip ...
+python tools/share_sync.py apply updated.zip --dry-run   # 2. preview where each file will go
+python tools/share_sync.py apply updated.zip             # 3. apply (asks first, backs up first)
+python tools/share_sync.py undo                          # 4. revert the last apply if needed
+```
+
+- **pack** includes source, tests, docs, presets, configs and lockfiles, and leaves out
+  dependencies, builds, caches, git history, exported models, big files and secrets.
+- **apply** copies each file from the zip to the same relative path in the project. New files
+  are created and changed files are replaced. Files the sender did not touch are ignored, so your
+  newer local edits are never overwritten by an old copy. Files changed on both sides are reported
+  as conflicts and skipped. Unsafe paths, secrets and dependency folders are blocked.
+- A `DELETED.txt` in the zip lists files to remove.
+- Every replaced or deleted file is backed up in `.share-backups/`, and **undo** restores it.
+
+Rules for the AI side are in `AGENTS.md` ("Returning your work as a zip").
+
 ---
 
 ## 10. Testing and CI
@@ -332,6 +357,8 @@ npm install
 npm run dev        # UI on http://localhost:5173
 npm run build      # type-check + production build
 ```
+
+Sharing the project as a zip and applying an updated one: see section 9.1.
 
 Once the core and API exist (M1 onwards), these become available:
 

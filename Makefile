@@ -1,5 +1,5 @@
 # Only the web targets work until the core and API exist (M1+).
-.PHONY: web-setup web-dev web-build
+.PHONY: web-setup web-dev web-build share apply undo
 
 web-setup:
 	cd web && npm install
@@ -9,3 +9,14 @@ web-dev:
 
 web-build:
 	cd web && npm run build
+
+# Two-way zip sync, see tools/README.md
+share:
+	python tools/share_sync.py pack
+
+# usage: make apply ZIP=path/to/updated.zip
+apply:
+	python tools/share_sync.py apply $(ZIP)
+
+undo:
+	python tools/share_sync.py undo

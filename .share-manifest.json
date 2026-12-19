@@ -1,0 +1,31 @@
+{
+ "project": "parametric-generator",
+ "created": "2026-12-19T13:39:00",
+ "files": {
+  ".gitignore": "ddcc245a63dca486a8397b3a9edc455043dd6cedea5dc1dcf5a023179ce43537",
+  "AGENTS.md": "4260f701d82b826be46e6c8837a7174e16f53bb0c14ac8988bf06249cb78de9c",
+  "Makefile": "4c5c990c39cab63ed1f4916c6a4ecba99ae15aa5afbc1a7da3be964e5e6a559d",
+  "README.md": "612a87a5487b56cbcac62edda1c6c875769250fce6c0de7500117c05b013c1da",
+  "api/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "cli/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "core/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "docs/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "gallery/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "generators/_template/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "tools/README.md": "a58b04a2f3b62f2766bf1972d93c497fe91a27354083382aee68995d123e579f",
+  "tools/share_sync.py": "727ddf28217d310c2bccc8eebf36a34039deb66aa842912cfba164bd169252d6",
+  "web/index.html": "5075cb5ca983906d62d1a95fb927efe89c51287f01d920cb3860c80400e45f0b",
+  "web/package-lock.json": "d23a07228c7da3b48f272fcd5cf0249b35e1a9f12649c331d6aeee5d8eaf5187",
+  "web/package.json": "6da3066cba866d5c99d4578479299ede02d4d3a47855fbb305d1bf1a785f45b5",
+  "web/tsconfig.json": "249b669d27c244b22c4b85e43df87f3925c1403e0c49bef24a4cfe352482d20d",
+  "web/vite.config.ts": "188ec08af36e7572768ba1f228cb1b909ebfe21a8cab23cd0ca62870703ba366",
+  "web/src/App.tsx": "80920042207e2d72cf9005480f9b82aac17ed6bff6054f47dac2858d25de18a6",
+  "web/src/main.tsx": "ccbefe7be6c69706a1bb01c4c3f20492eb002435af6ba7e5a6d45f7c6aa3a140",
+  "web/src/styles.css": "998051144fd6e37d3ecc14f6aae90aebee0e1f44a67847e41cc158cd98e1ac44",
+  "web/src/useTheme.ts": "230e16661bd3ddbfa1bff2a06f86f6342df36c85a0994e9142351c3f5d70e96b",
+  "web/src/components/GeneratorList.tsx": "b6eb0f2c6783d9cedf3b41b4c409c1f116bb603095f9ac5bc097f343f3cf61df",
+  "web/src/components/Header.tsx": "aa1163e2aeb97a3968b7423e5f9ab49b1e4b4585f62f318a05014c37ec996151",
+  "web/src/components/ParameterPanel.tsx": "3705934ab03a4f37c7dc96ad87c72b26011cf84d0249e639c4bbf9c26d86591c",
+  "web/src/components/Viewport.tsx": "0ecbd0d6c9fdfb7a1c3fb630ed8126f1e1009b75751adad4370cef45bcca09f2"
+ }
+}
