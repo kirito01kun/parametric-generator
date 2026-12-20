@@ -188,6 +188,7 @@ Inner surface: outer offset inward by `wall_mm` (with a solid floor of `floor_mm
 - `height_mm`, `base_radius_mm`, `neck_radius_mm`, `lip_radius_mm`
 - `profile` (named shapes: bulb, cylinder, amphora, bottle, tapered, hourglass) or `custom`
 - `profile_points`: 4–8 control points (height as a fraction of the vase, radius in mm) → smooth monotone cubic, used when `profile` is `custom`; the app has a draggable curve editor for it (M10)
+- `style_mode` (custom profile only): `whole` = one set of surface settings (cross-section, ribs, flutes, ripples, twist) for the whole vase, `parts` = a separate set for each stretch of the curve between two points (`parts`, one entry per stretch; `part_blend_mm` sets how far one look fades into the next). In the app you click a numbered band on the curve, or its tab, and tweak that part
 
 **Structure**
 - `wall_mm`, `floor_mm`, `lip_thickness_mm`
@@ -385,7 +386,7 @@ Each milestone is small, shippable, and reviewable on its own.
 | **M7** ✅ | Export + validation panel | Download STL (refused on errors), checks panel with errors, warnings and measurements, views image (collage) with dimensions |
 | **M8** ✅ | Vase modulations | Twist, ribs, waves (ripples), fluting, polygonal cross-sections with rounded corners; vase v0.3.0 with eight new presets |
 | **M9** ✅ | Presets + gallery | Preset picker with pictures in the app, gallery pictures of every preset (`python cli/main.py gallery <id>`), a test that fails when a picture is out of date. The preset pack still needs test prints (physical) |
-| **M10** ✅ | Profile curve editor | Drag control points to shape the vase; `custom` profile (vase v0.4.0), `show_when` for fields that only apply to some choices |
+| **M10** ✅ | Profile curve editor | Drag control points to shape the vase; `custom` profile (vase v0.4.0; v0.5.0 adds styling it part by part, `docs/decisions/0011-part-styles.md`), `show_when` for fields that only apply to some choices |
 | **M11** ✅ | Printer profiles | A printer is a named profile (build volume, nozzle, layer height, material), kept in a file you can edit; `build_volume` choices come from it instead of a hard-coded list; the 180 x 150 x 100 mm box stays the default |
 | **M12** ✅ | Print estimates | Estimated print time, filament length, weight and cost for a printer profile, shown in the checks panel and in the views image; numbers are estimates and say so |
 | **M13** ✅ | Print-fit advice | Slicer-style hints: overhang and support estimate, best orientation (lay-flat suggestion), and "will it print in vase (spiral) mode" (single wall, wall vs nozzle width); advice, never an error |
@@ -424,7 +425,7 @@ Each milestone is small, shippable, and reviewable on its own.
 
 ## 14. Getting started
 
-Current state: **M0, M1, M3, M4, M5, M6, M7, M8, M9 and M10 are done** (scaffold, core contract and validation, empty UI shell, generator list from the API, settings form, live 3D preview, checks panel and export, preset picker and gallery, profile curve editor) and **M2 is done** (vase generator with six profiles, polygon cross-sections, ribs, flutes, ripples, a custom profile curve and nineteen presets, CLI, tests; test prints still pending).
+Current state: **M0, M1, M3, M4, M5, M6, M7, M8, M9 and M10 are done** (scaffold, core contract and validation, empty UI shell, generator list from the API, settings form, live 3D preview, checks panel and export, preset picker and gallery, profile curve editor) and **M2 is done** (vase generator with six profiles, polygon cross-sections, ribs, flutes, ripples, a custom profile curve that can be styled part by part, and twenty presets, CLI, tests; test prints still pending).
 The UI lists generators, offers each generator's presets as a picture grid (one click fills the form), builds the settings form from the schema, and shows a live 3D preview that updates as you change the settings (orbit with the mouse, 10 mm grid, print bed outline, model size). The Checks section shows errors, warnings and measurements, **Export STL** downloads the file, and **Download views (PNG)** saves an image of the model from every direction with its measurements.
 
 ```bash

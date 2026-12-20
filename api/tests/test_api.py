@@ -8,7 +8,7 @@ client = TestClient(app)
 def test_lists_the_vase():
     res = client.get("/api/generators")
     assert res.status_code == 200
-    assert {"id": "vase", "name": "Vase Maker", "version": "0.4.0"} in res.json()
+    assert {"id": "vase", "name": "Vase Maker", "version": "0.5.0"} in res.json()
 
 
 def test_schema_has_parameters_with_limits():

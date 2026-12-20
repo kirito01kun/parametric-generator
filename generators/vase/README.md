@@ -1,4 +1,4 @@
-# Vase Maker (v0.4.0)
+# Vase Maker (v0.5.0)
 
 A hollow vase: a surface of revolution with a choice of silhouette and cross-section, optional
 ribs, flutes, ripples and twist, a solid floor and a flat base.
@@ -9,6 +9,9 @@ ribs, flutes, ripples and twist, a solid floor and a flat base.
 |---|---|---|
 | `build_volume` | tall, wide | Print box the vase must fit: `tall` 100 × 150 × 180 mm (default) or `wide` 180 × 150 × 100 mm. Decides the limits below |
 | `profile` | bulb, cylinder, tapered, amphora, bottle, hourglass, custom | Silhouette (see below). `custom` uses `profile_points` |
+| `style_mode` | whole, parts | Only for `custom`. `whole`: the surface settings below apply to the whole vase. `parts`: every stretch of the curve between two points has surface settings of its own (`parts`) |
+| `parts` | 3 to 7 entries | Only for `style_mode=parts`: one entry per part (points - 1), each with `cross_section`, `corner_radius_mm`, `ribs`, `rib_depth_mm`, `twist_deg`, `flutes`, `flute_depth_mm`, `wave_amplitude_mm`, `wave_count`, `wave_phase_deg` (same limits as the whole-vase ones). Adding a point splits a part (both halves keep its settings), removing one merges two |
+| `part_blend_mm` | 2 to 40 | Only for `style_mode=parts`: how far one part's look fades into the next, centred on each boundary (shortened if a part is too short for it) |
 | `profile_points` | 4 to 8 points | Only for `custom`: the curve through the points `[height, radius]`. Height is a fraction of `height_mm` (first point 0, last point 1, at least 0.03 apart), radius 10 mm up to 45 (tall) or 70 (wide). In the app you drag the points; base/neck radius and bulge are hidden and ignored for `custom` |
 | `height_mm` | 40 to 170 (tall) or 90 (wide) | Overall height (the whole vase must stay inside the safe size: 90 × 140 × 170 mm tall, 170 × 140 × 90 mm wide) |
 | `base_radius_mm` | 15 to 45 (tall) or 70 (wide) | Radius at the bottom |
@@ -31,6 +34,15 @@ Profiles: **bulb** smooth base-to-neck curve with a mid-height bulge; **cylinder
 A vase that does not fit the chosen box is refused with a "Too tall" or "Too wide" message (the bulge and ribs count towards the width).
 Combinations that leave less than 1 mm of inside radius are refused with a "Too narrow" message.
 
+## Styling a custom vase part by part (v0.5)
+
+With `profile=custom` and `style_mode=parts`, each stretch of the curve between two points is a *part* with its own cross-section,
+ribs, flutes, ripples and twist. The look of every part is worked out over the whole height as for a whole vase (`R_k`), and the parts
+are cross-faded with smoothstep weights `w_k(t)` over `part_blend_mm` around each boundary, so there is never a step in the wall:
+`R = sum_k w_k * R_k`. A part's `twist_deg` is the twist over that part and adds to the parts below it (ribs of the same count carry on
+across a boundary), and a part's ripples are counted over that part. The width check blends the same way, so ripples that would
+be too wide on the wide part are refused while the same ripples on a narrow part are fine. With `style_mode=whole` nothing changes.
+
 ## The custom profile
 
 `profile=custom` joins your control points with a smooth monotone cubic (`core/parametric_generator/curves.py`): the curve goes
@@ -42,7 +54,7 @@ too narrow or the vase too wide is refused with a message, like every other shap
 
 classic, ribbed-cylinder, twisted-tulip, amphora, slim-bottle, bud-vase, hourglass-twist,
 tapered-ribbed, fluted-column, and (v0.3) hex-tower, triangle-twist, octagon-vase, square-flutes,
-fluted-urn, ripple-column, ripple-bottle, ripple-twist, and (v0.4, drawn with the curve editor) swan-neck and ogee-urn. Every preset passes `validate()` with no errors or warnings
+fluted-urn, ripple-column, ripple-bottle, ripple-twist, and (v0.4, drawn with the curve editor) swan-neck and ogee-urn, and (v0.5, styled part by part) banded-urn. Every preset passes `validate()` with no errors or warnings
 (checked by the tests). **None has been test-printed yet.**
 
 ## Print tips

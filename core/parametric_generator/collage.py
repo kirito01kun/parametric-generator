@@ -439,5 +439,8 @@ def summarize_params(values: dict, skip: tuple[str, ...] = ("segments", "rings")
     for key, value in values.items():
         if key in skip:
             continue
-        parts.append(f"{key}={value:g}" if isinstance(value, float) else f"{key}={value}")
+        if isinstance(value, list) and value and isinstance(value[0], dict):
+            parts.append(f"{key}=[{len(value)} parts]")  # one entry per part: too long for a subtitle
+        else:
+            parts.append(f"{key}={value:g}" if isinstance(value, float) else f"{key}={value}")
     return "  ".join(parts)

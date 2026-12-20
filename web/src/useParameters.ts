@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchSchema } from "./api";
+import { valuesAfterChange } from "./parts";
 import { clampValues, defaultValues, fieldsFromSchema, isDefault, type Field, type Value, type Values } from "./schema";
 
 export type ParametersState =
@@ -74,8 +75,12 @@ export function useParameters(generatorId: string | null): Parameters {
     };
   }, [generatorId, state.status, volume]);
 
+  // The form's fields, for setValue: changing a curve must also change the parts that belong to it.
+  const fieldsNow = useRef<Field[]>([]);
+  fieldsNow.current = state.status === "ready" ? state.fields : [];
+
   const setValue = useCallback((key: string, value: Value) => {
-    setValues((prev) => ({ ...prev, [key]: value }));
+    setValues((prev) => valuesAfterChange(fieldsNow.current, prev, key, value));
   }, []);
 
   const apply = useCallback((next: Values) => setValues(next), []);

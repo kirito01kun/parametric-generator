@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   clampNumber, clampValues, decimalsOf, defaultValues, fieldsFromSchema, formatNumber, isDefault, isInRange, isVisible,
-  labelFor, parseNumber, sameValue, stepFor, type CurveField, type NumberField, type ParamSchema,
+  labelFor, parseNumber, sameValue, stepFor, type CurveField, type NumberField, type ParamSchema, type PartsField,
 } from "./schema";
 
 const schema: ParamSchema = {
@@ -198,5 +198,78 @@ describe("show_when", () => {
   it("ignores a rule it cannot read", () => {
     const f = fieldsFromSchema({ properties: { x: { type: "number", default: 1, show_when: { a: "b" } } } })[0];
     expect(f.showWhen).toBeNull();
+  });
+});
+
+describe("the part styles field", () => {
+  const withParts: ParamSchema = {
+    properties: {
+      style_mode: { type: "string", enum: ["whole", "parts"], default: "whole" },
+      parts: {
+        type: "array", widget: "part_styles", curve_key: "profile_points", minItems: 3, maxItems: 7,
+        show_when: { style_mode: ["parts"] },
+        default: [{ ribs: 0, cross_section: "round" }, { ribs: 4, cross_section: "round" }, { ribs: 0, cross_section: "round" }],
+        items: { $ref: "#/$defs/PartStyle" },
+      },
+    },
+    $defs: {
+      PartStyle: {
+        properties: {
+          ribs: { type: "integer", default: 0, minimum: 0, maximum: 24, description: "Ribs" },
+          cross_section: { type: "string", enum: ["round", "3 sides"], default: "round" },
+        },
+      },
+    },
+  };
+  const fields2 = fieldsFromSchema(withParts);
+  const parts = fields2.find((f) => f.key === "parts") as PartsField;
+
+  it("is read from the schema, with the settings of one part as fields of their own", () => {
+    expect(parts.kind).toBe("parts");
+    expect(parts.itemFields.map((f) => [f.key, f.kind])).toEqual([["ribs", "number"], ["cross_section", "choice"]]);
+    expect([parts.minParts, parts.maxParts, parts.curveKey, parts.def.length]).toEqual([3, 7, "profile_points", 3]);
+  });
+
+  it("is unsupported when the item definition is missing", () => {
+    const broken = fieldsFromSchema({ properties: { parts: { ...withParts.properties!.parts } } });
+    expect(broken[0].kind).toBe("unsupported");
+  });
+
+  it("is pulled inside each part's own ranges by clampValues", () => {
+    const clamped = clampValues(fields2, { parts: [{ ribs: 99, cross_section: "round" }, { ribs: -2, cross_section: "round" }] });
+    expect(clamped.parts).toEqual([{ ribs: 24, cross_section: "round" }, { ribs: 0, cross_section: "round" }]);
+  });
+
+  it("compares by content", () => {
+    expect(isDefault(fields2, defaultValues(fields2))).toBe(true);
+    const changed = { ...defaultValues(fields2), parts: [{ ribs: 1, cross_section: "round" }, ...parts.def.slice(1)] };
+    expect(isDefault(fields2, changed)).toBe(false);
+  });
+
+  it("is shown only while style_mode is parts", () => {
+    expect(isVisible(parts, { style_mode: "parts" })).toBe(true);
+    expect(isVisible(parts, { style_mode: "whole" })).toBe(false);
+  });
+});
+
+describe("show_when with several conditions", () => {
+  const f = fieldsFromSchema({
+    properties: {
+      ribs: { type: "integer", default: 0, minimum: 0, maximum: 24, show_when: [{ profile: ["bulb", "tapered"] }, { style_mode: ["whole"] }] },
+    },
+  })[0];
+
+  it("shows the field when any one condition holds", () => {
+    expect(isVisible(f, { profile: "bulb", style_mode: "parts" })).toBe(true);
+    expect(isVisible(f, { profile: "custom", style_mode: "whole" })).toBe(true);
+  });
+
+  it("hides it when none does", () => {
+    expect(isVisible(f, { profile: "custom", style_mode: "parts" })).toBe(false);
+  });
+
+  it("ignores a list that contains a rule it cannot read", () => {
+    const broken = fieldsFromSchema({ properties: { x: { type: "number", default: 1, show_when: [{ a: ["b"] }, "nope"] as never } } })[0];
+    expect(broken.showWhen).toBeNull();
   });
 });

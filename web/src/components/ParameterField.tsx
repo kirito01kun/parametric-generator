@@ -1,8 +1,9 @@
 import { useEffect, useId, useState } from "react";
 import CurveEditor from "./CurveEditor";
+import PartsEditor from "./PartsEditor";
 import {
   clampNumber, formatNumber, isInRange, parseNumber,
-  type ChoiceField, type Field, type NumberField, type ToggleField, type Value,
+  type ChoiceField, type Field, type NumberField, type Points, type ToggleField, type Value,
 } from "../schema";
 
 type FieldProps<F extends Field> = { field: F; value: Value | undefined; onChange: (value: Value) => void };
@@ -134,10 +135,12 @@ type Props = {
   value: Value | undefined;
   /** For the curve editor: what a height of 1 stands for, in mm (the value of the field's scale_key). */
   scale?: number;
+  /** Curve and parts: which part is selected, and the curve's points (the parts follow them). */
+  link?: { selected: number; onSelect: (index: number) => void; points?: Points };
   onChange: (value: Value) => void;
 };
 
-export default function ParameterField({ field, value, scale, onChange }: Props) {
+export default function ParameterField({ field, value, scale, link, onChange }: Props) {
   switch (field.kind) {
     case "number":
       return <NumberInput field={field} value={value} onChange={onChange} />;
@@ -146,7 +149,28 @@ export default function ParameterField({ field, value, scale, onChange }: Props)
     case "toggle":
       return <ToggleInput field={field} value={value} onChange={onChange} />;
     case "curve":
-      return <CurveEditor field={field} value={value} scale={scale} onChange={onChange} />;
+      return (
+        <CurveEditor
+          field={field}
+          value={value}
+          scale={scale}
+          segments={link && { selected: link.selected, onSelect: link.onSelect }}
+          onChange={onChange}
+        />
+      );
+    case "parts":
+      return (
+        <PartsEditor
+          field={field}
+          value={value}
+          points={link?.points}
+          heightMm={scale}
+          selected={link?.selected ?? 0}
+          onSelect={link?.onSelect ?? (() => {})}
+          onChange={onChange}
+          renderField={(f, v, onItem) => <ParameterField field={f} value={v} onChange={onItem} />}
+        />
+      );
     default:
       return (
         <p className="param__hint">

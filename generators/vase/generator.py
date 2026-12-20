@@ -1,5 +1,5 @@
-"""Vase Maker v0.4: a hollow vase (surface of revolution) with a choice of profile (or your own curve),
-cross-section and surface effects (ribs, flutes, waves, twist).
+"""Vase Maker v0.5: a hollow vase (surface of revolution) with a choice of profile (or your own curve),
+cross-section and surface effects (ribs, flutes, waves, twist), for the whole vase or part by part.
 
 Outer radius at height z (t = z / height) and angle theta:
 
@@ -28,6 +28,17 @@ Cross-sections: "round", or a regular polygon with 3 to 12 sides. The profile ra
 of the polygon's corners (so a polygon is never wider than the round vase with the same radii) and
 corner_radius_mm rounds the corners. One corner sits on the +X axis.
 
+Parts: with `profile=custom` and `style_mode=parts`, every stretch of the curve between two control
+points is a part with its own cross-section, ribs, flutes, waves and twist (`parts`, one entry per part).
+Each part's look is worked out over the whole height as above (R_k), and the parts are cross-faded with
+smoothstep weights w_k(t) that change over `part_blend_mm` around each boundary:
+
+    R(z, th) = sum_k w_k(t) * R_k(z, th)        (w_k >= 0, sum = 1)
+
+A part's `twist_deg` is the twist over that part and adds to the twist of the parts below it, so
+ribs of the same count carry on across a boundary. Ripples of a part are counted over that part.
+With one part (style_mode=whole) nothing is blended and the result is the same as before.
+
 Resolution floors: whatever `segments` and `rings` say, the mesh gets at least 8 points per flute,
 a point on every polygon corner and 12 rows per ripple, so these effects never alias.
 """
@@ -51,6 +62,16 @@ from parametric_generator.contract import Generator
 from parametric_generator.curves import pchip
 
 BUILT_IN_PROFILES = ["bulb", "cylinder", "tapered", "amphora", "bottle", "hourglass"]
+# The surface settings a part can have of its own (the same names as the whole-vase settings).
+STYLE_FIELDS = (
+    "cross_section", "corner_radius_mm", "ribs", "rib_depth_mm", "twist_deg",
+    "flutes", "flute_depth_mm", "wave_amplitude_mm", "wave_count", "wave_phase_deg",
+)
+CrossSection = Literal[
+    "round", "3 sides", "4 sides", "5 sides", "6 sides", "7 sides", "8 sides",
+    "9 sides", "10 sides", "11 sides", "12 sides",
+]
+MIN_BLEND_MM = 2.0
 MIN_POINT_GAP = 0.03  # smallest height difference between two profile points (fraction of the height)
 MIN_POINT_RADIUS_MM = 10
 
@@ -59,6 +80,26 @@ ProfilePoint = tuple[
     Annotated[float, Field(ge=0, le=1)],
     Annotated[float, Field(ge=MIN_POINT_RADIUS_MM, le=ENVELOPE_XY_MM / 2)],
 ]
+
+
+class PartStyle(BaseModel):
+    """The surface of one part of a custom vase. Same settings (and limits) as the whole-vase ones;
+    generators/vase/tests/test_vase_parts.py checks that they stay in step."""
+
+    cross_section: CrossSection = Field("round", description="Round, or a polygon whose corners sit at the profile radius")
+    corner_radius_mm: float = Field(3.0, ge=0, le=30, description="Rounds the polygon corners (ignored when round)")
+    ribs: int = Field(0, ge=0, le=24, description="Number of vertical ribs (0 = smooth)")
+    rib_depth_mm: float = Field(2.0, ge=0, le=8, description="Rib peak-to-valley depth")
+    twist_deg: float = Field(0, ge=-360, le=360, description="Twist over this part (polygon corners, ribs and flutes)")
+    flutes: int = Field(0, ge=0, le=36, description="Number of vertical grooves cut into the wall (0 = none)")
+    flute_depth_mm: float = Field(2.0, ge=0, le=6, description="How deep the grooves are cut")
+    wave_amplitude_mm: float = Field(0, ge=0, le=5, description="Height of the horizontal ripples (0 = none)")
+    wave_count: int = Field(6, ge=1, le=20, description="Number of ripples over this part")
+    wave_phase_deg: float = Field(0, ge=0, le=360, description="Where the ripples start (shifts them up or down)")
+
+
+# Whole-vase settings are shown for the built-in profiles, and for a custom one while style_mode is "whole".
+_WHOLE_STYLE_SHOW = {"show_when": [{"profile": BUILT_IN_PROFILES}, {"style_mode": ["whole"]}]}
 
 
 class VaseParams(BaseModel):
@@ -81,6 +122,27 @@ class VaseParams(BaseModel):
             "show_when": {"profile": ["custom"]},
         },
     )
+    style_mode: Literal["whole", "parts"] = Field(
+        "whole",
+        description="Custom profile: one set of surface settings for the whole vase, or a separate set for each part between the points",
+        json_schema_extra={"show_when": {"profile": ["custom"]}},
+    )
+    parts: list[PartStyle] = Field(
+        [PartStyle() for _ in range(4)],
+        min_length=3,
+        max_length=7,
+        description="Surface settings of each part between two profile points",
+        json_schema_extra={
+            "widget": "part_styles",
+            "curve_key": "profile_points",
+            "show_when": {"profile": ["custom"], "style_mode": ["parts"]},
+        },
+    )
+    part_blend_mm: float = Field(
+        10, ge=MIN_BLEND_MM, le=40,
+        description="How far one part's look fades into the next (centred on each boundary)",
+        json_schema_extra={"show_when": {"profile": ["custom"], "style_mode": ["parts"]}},
+    )
     height_mm: float = Field(
         80, ge=40, le=ENVELOPE_HEIGHT_MM, description="Overall height", json_schema_extra={"limit_axis": "z"}
     )
@@ -92,12 +154,11 @@ class VaseParams(BaseModel):
         22, ge=10, le=ENVELOPE_XY_MM / 2, description="Radius at the top",
         json_schema_extra={"limit_axis": "radius", "show_when": {"profile": BUILT_IN_PROFILES}},
     )
-    cross_section: Literal[
-        "round", "3 sides", "4 sides", "5 sides", "6 sides", "7 sides", "8 sides",
-        "9 sides", "10 sides", "11 sides", "12 sides",
-    ] = Field("round", description="Round, or a polygon whose corners sit at the profile radius")
+    cross_section: CrossSection = Field(
+        "round", description="Round, or a polygon whose corners sit at the profile radius", json_schema_extra=_WHOLE_STYLE_SHOW
+    )
     corner_radius_mm: float = Field(
-        3.0, ge=0, le=30, description="Rounds the polygon corners (ignored when round)"
+        3.0, ge=0, le=30, description="Rounds the polygon corners (ignored when round)", json_schema_extra=_WHOLE_STYLE_SHOW
     )
     bulge_mm: float = Field(
         12, ge=-15, le=30, description="Extra radius at mid-height (negative = waist)",
@@ -105,16 +166,27 @@ class VaseParams(BaseModel):
     )
     wall_mm: float = Field(1.6, ge=0.8, le=6, description="Wall thickness")
     floor_mm: float = Field(3.0, ge=1.2, le=15, description="Floor thickness")
-    ribs: int = Field(0, ge=0, le=24, description="Number of vertical ribs (0 = smooth)")
-    rib_depth_mm: float = Field(2.0, ge=0, le=8, description="Rib peak-to-valley depth")
+    ribs: int = Field(0, ge=0, le=24, description="Number of vertical ribs (0 = smooth)", json_schema_extra=_WHOLE_STYLE_SHOW)
+    rib_depth_mm: float = Field(2.0, ge=0, le=8, description="Rib peak-to-valley depth", json_schema_extra=_WHOLE_STYLE_SHOW)
     twist_deg: float = Field(
-        0, ge=-360, le=360, description="Total twist over the height (polygon corners, ribs and flutes)"
+        0, ge=-360, le=360, description="Total twist over the height (polygon corners, ribs and flutes)",
+        json_schema_extra=_WHOLE_STYLE_SHOW,
     )
-    flutes: int = Field(0, ge=0, le=36, description="Number of vertical grooves cut into the wall (0 = none)")
-    flute_depth_mm: float = Field(2.0, ge=0, le=6, description="How deep the grooves are cut")
-    wave_amplitude_mm: float = Field(0, ge=0, le=5, description="Height of the horizontal ripples (0 = none)")
-    wave_count: int = Field(6, ge=1, le=20, description="Number of ripples over the height")
-    wave_phase_deg: float = Field(0, ge=0, le=360, description="Where the ripples start (shifts them up or down)")
+    flutes: int = Field(
+        0, ge=0, le=36, description="Number of vertical grooves cut into the wall (0 = none)", json_schema_extra=_WHOLE_STYLE_SHOW
+    )
+    flute_depth_mm: float = Field(
+        2.0, ge=0, le=6, description="How deep the grooves are cut", json_schema_extra=_WHOLE_STYLE_SHOW
+    )
+    wave_amplitude_mm: float = Field(
+        0, ge=0, le=5, description="Height of the horizontal ripples (0 = none)", json_schema_extra=_WHOLE_STYLE_SHOW
+    )
+    wave_count: int = Field(
+        6, ge=1, le=20, description="Number of ripples over the height", json_schema_extra=_WHOLE_STYLE_SHOW
+    )
+    wave_phase_deg: float = Field(
+        0, ge=0, le=360, description="Where the ripples start (shifts them up or down)", json_schema_extra=_WHOLE_STYLE_SHOW
+    )
     segments: int = Field(96, ge=24, le=360, description="Points around the circumference")
     rings: int = Field(80, ge=20, le=400, description="Rows along the height")
 
@@ -131,6 +203,15 @@ class VaseParams(BaseModel):
         return self
 
     @model_validator(mode="after")
+    def _parts_must_match_the_points(self):
+        if self.profile == "custom" and self.style_mode == "parts" and len(self.parts) != len(self.profile_points) - 1:
+            raise ValueError(
+                f"A vase styled part by part needs one set of surface settings for each part: "
+                f"{len(self.profile_points)} points make {len(self.profile_points) - 1} parts, but {len(self.parts)} were given."
+            )
+        return self
+
+    @model_validator(mode="after")
     def _walls_must_fit(self):
         box = safe_size(self.build_volume)
         max_across = min(box[:2])
@@ -141,7 +222,7 @@ class VaseParams(BaseModel):
             )
         t = np.linspace(0, 1, 200)[:, None]
         # corners, ripple crests and rib crests are the widest points (flutes only cut inwards)
-        widest = 2 * (_base_radius(self, t) + (self.rib_depth_mm / 2 if self.ribs else 0)).max()
+        widest = 2 * _widest_bound(self, t).max()
         if widest > max_across - 0.5:
             raise ValueError(
                 f"Too wide: the vase would be {widest:.1f} mm across; the safe maximum is "
@@ -182,20 +263,74 @@ def _profile(p: VaseParams, t: np.ndarray) -> np.ndarray:
     return base + (neck - base) * smooth + bulge * np.sin(np.pi * t)  # bulb
 
 
-def _sides(p: VaseParams) -> int:
-    """0 for a round vase, otherwise the number of polygon sides."""
-    return 0 if p.cross_section == "round" else int(p.cross_section.split()[0])
+def _sides(style) -> int:
+    """0 for a round cross-section, otherwise the number of polygon sides. `style` is the vase or one of its parts."""
+    return 0 if style.cross_section == "round" else int(style.cross_section.split()[0])
 
 
-def _wave_term(p: VaseParams, t: np.ndarray) -> np.ndarray:
-    if not p.wave_amplitude_mm:
-        return 0.0 * t
-    return p.wave_amplitude_mm * np.sin(2 * np.pi * p.wave_count * t + np.radians(p.wave_phase_deg))
+def _wave_term(style, s: np.ndarray) -> np.ndarray:
+    """Ripples; `s` runs 0..1 over the part the ripples belong to (the whole height for a whole-vase style)."""
+    if not style.wave_amplitude_mm:
+        return 0.0 * s
+    return style.wave_amplitude_mm * np.sin(2 * np.pi * style.wave_count * s + np.radians(style.wave_phase_deg))
 
 
-def _base_radius(p: VaseParams, t: np.ndarray) -> np.ndarray:
-    """Profile plus ripples: the corner radius of a polygon, the radius of a round vase."""
-    return _profile(p, t) + _wave_term(p, t)
+def _layout(p: VaseParams) -> list[tuple[float, float, object, float]]:
+    """(t0, t1, style, twist below in radians) for every part. A whole vase is one part, styled by the vase itself."""
+    if p.profile == "custom" and p.style_mode == "parts":
+        heights = [q[0] for q in p.profile_points]
+        layout, below = [], 0.0
+        for t0, t1, style in zip(heights, heights[1:], p.parts):
+            layout.append((t0, t1, style, below))
+            below += math.radians(style.twist_deg)
+        return layout
+    return [(0.0, 1.0, p, 0.0)]
+
+
+def _weights(p: VaseParams, layout: list, t: np.ndarray) -> list[np.ndarray]:
+    """How much of each part's look is at height t: smoothstep fades of `part_blend_mm` around every boundary.
+
+    The fades never overlap (each is at most half of the shorter part next to it), so every weight is
+    between 0 and 1 and they add up to 1 everywhere."""
+    steps = []
+    for (a0, a1, *_), (b0, b1, *_) in zip(layout, layout[1:]):
+        half = min(p.part_blend_mm / 2 / p.height_mm, 0.5 * (a1 - a0), 0.5 * (b1 - b0))
+        steps.append(_smoothstep((t - (a1 - half)) / (2 * half)))
+    weights, below = [], 1.0
+    for step in steps:
+        weights.append(below - step)
+        below = step
+    weights.append(below)
+    return weights
+
+
+def _part_radius(p: VaseParams, part, t: np.ndarray, theta: np.ndarray) -> np.ndarray:
+    """Radius at (t, theta) as if `part`'s look ran the whole height."""
+    t0, t1, style, below = part
+    s = (t - t0) / (t1 - t0)  # 0..1 over the part
+    phase = theta + np.radians(style.twist_deg) * s + below
+    radius = _profile(p, t) + _wave_term(style, s)
+    if sides := _sides(style):
+        radius = _polygon_radius(radius, phase, sides, style.corner_radius_mm)
+    if style.ribs:
+        radius = radius + 0.5 * style.rib_depth_mm * np.sin(style.ribs * phase)
+    if style.flutes:
+        # round-bottomed grooves with flat lands in between (half of each period is groove)
+        groove = _smoothstep(((1 + np.cos(style.flutes * phase)) / 2 - 0.5) / 0.5)
+        radius = radius - style.flute_depth_mm * groove
+    return radius + 0.0 * theta + 0.0 * t
+
+
+def _widest_bound(p: VaseParams, t: np.ndarray) -> np.ndarray:
+    """Upper bound of the outer radius at height t: profile plus ripples plus half the rib depth (blended over the parts)."""
+    layout = _layout(p)
+    bounds = [
+        _profile(p, t) + _wave_term(style, (t - t0) / (t1 - t0)) + (style.rib_depth_mm / 2 if style.ribs else 0)
+        for t0, t1, style, _ in layout
+    ]
+    if len(layout) == 1:
+        return bounds[0]
+    return sum(w * b for w, b in zip(_weights(p, layout, t), bounds))
 
 
 def _polygon_radius(corner: np.ndarray, phase: np.ndarray, sides: int, rounding_mm: float) -> np.ndarray:
@@ -219,17 +354,11 @@ def _polygon_radius(corner: np.ndarray, phase: np.ndarray, sides: int, rounding_
 
 
 def _outer_radius(p: VaseParams, t: np.ndarray, theta: np.ndarray) -> np.ndarray:
-    phase = theta + np.radians(p.twist_deg) * t
-    radius = _base_radius(p, t)
-    if sides := _sides(p):
-        radius = _polygon_radius(radius, phase, sides, p.corner_radius_mm)
-    if p.ribs:
-        radius = radius + 0.5 * p.rib_depth_mm * np.sin(p.ribs * phase)
-    if p.flutes:
-        # round-bottomed grooves with flat lands in between (half of each period is groove)
-        groove = _smoothstep(((1 + np.cos(p.flutes * phase)) / 2 - 0.5) / 0.5)
-        radius = radius - p.flute_depth_mm * groove
-    return radius + 0.0 * theta + 0.0 * t
+    layout = _layout(p)
+    if len(layout) == 1:
+        return _part_radius(p, layout[0], t, theta)
+    weights = _weights(p, layout, t)
+    return sum(w * _part_radius(p, part, t, theta) for w, part in zip(weights, layout))
 
 
 def _wall_factor(p: VaseParams, t: np.ndarray, theta: np.ndarray) -> np.ndarray:
@@ -251,10 +380,17 @@ def _wall_factor(p: VaseParams, t: np.ndarray, theta: np.ndarray) -> np.ndarray:
 
 def _resolution(p: VaseParams) -> tuple[int, int]:
     """(points around, rows along): the requested resolution, raised where an effect needs more."""
-    around = max(p.segments, 8 * p.flutes)
-    if sides := _sides(p):
-        around = math.ceil(around / sides) * sides  # a mesh point on every polygon corner
-    rows = max(p.rings, 12 * p.wave_count) if p.wave_amplitude_mm else p.rings
+    layout = _layout(p)
+    around = max([p.segments] + [8 * style.flutes for _, _, style, _ in layout])
+    if sides := {_sides(style) for _, _, style, _ in layout} - {0}:
+        step = math.lcm(*sides)
+        if step > 240:  # unlikely mix: do the best for the largest polygon
+            step = max(sides)
+        around = math.ceil(around / step) * step  # a mesh point on every polygon corner
+    rows = p.rings
+    for t0, t1, style, _ in layout:
+        if style.wave_amplitude_mm:
+            rows = max(rows, math.ceil(12 * style.wave_count / (t1 - t0)))  # 12 rows per ripple
     return around, rows
 
 
@@ -283,7 +419,7 @@ def _band(lower: np.ndarray, upper: np.ndarray, n: int, outward: bool) -> list:
 class VaseGenerator(Generator):
     id = "vase"
     name = "Vase Maker"
-    version = "0.4.0"
+    version = "0.5.0"
     Params = VaseParams
 
     def build(self, params: VaseParams) -> trimesh.Trimesh:

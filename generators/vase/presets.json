@@ -17,5 +17,13 @@
   "ripple-bottle": {"profile": "bottle", "height_mm": 90, "base_radius_mm": 28, "neck_radius_mm": 13, "wave_amplitude_mm": 0.8, "wave_count": 6},
   "ripple-twist": {"height_mm": 90, "base_radius_mm": 28, "neck_radius_mm": 22, "bulge_mm": 8, "wave_amplitude_mm": 1, "wave_count": 4, "ribs": 10, "rib_depth_mm": 2, "twist_deg": 90},
   "swan-neck": {"profile": "custom", "height_mm": 150, "profile_points": [[0, 24], [0.12, 30], [0.35, 19], [0.7, 12], [0.9, 14], [1, 21]]},
-  "ogee-urn": {"profile": "custom", "height_mm": 120, "profile_points": [[0, 18], [0.1, 24], [0.3, 38], [0.6, 29], [0.85, 22], [1, 30]], "ribs": 12, "rib_depth_mm": 2}
+  "ogee-urn": {"profile": "custom", "height_mm": 120, "profile_points": [[0, 18], [0.1, 24], [0.3, 38], [0.6, 29], [0.85, 22], [1, 30]], "ribs": 12, "rib_depth_mm": 2},
+  "banded-urn": {"profile": "custom", "height_mm": 130, "style_mode": "parts", "part_blend_mm": 12,
+    "profile_points": [[0, 26], [0.2, 33], [0.55, 36], [0.8, 27], [1, 30]],
+    "parts": [
+      {"cross_section": "round", "ribs": 0},
+      {"cross_section": "round", "ribs": 12, "rib_depth_mm": 3, "twist_deg": 90},
+      {"cross_section": "6 sides", "corner_radius_mm": 4, "twist_deg": -30},
+      {"cross_section": "round", "flutes": 16, "flute_depth_mm": 2.5}
+    ]}
 }

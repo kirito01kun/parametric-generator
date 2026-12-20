@@ -1,5 +1,6 @@
 // Presets: named parameter sets from generators/<id>/presets.json. A preset lists only the values it
 // changes; everything else is the generator's default. Pure functions, no React: easy to test.
+import { normalizeLinkedParts } from "./parts";
 import { defaultValues, sameValue, type Field, type Values } from "./schema";
 
 export type Presets = Record<string, Values>;
@@ -16,7 +17,7 @@ export function presetValues(fields: Field[], preset: Values): Values {
   for (const f of fields) {
     if (f.kind !== "unsupported" && f.key in preset) values[f.key] = preset[f.key];
   }
-  return values;
+  return normalizeLinkedParts(fields, values); // a preset that changes the points may leave the parts at the default count
 }
 
 /** The preset the current values equal (settings that are not in the preset count as their defaults), if any. */

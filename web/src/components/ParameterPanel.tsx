@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { GeneratorInfo } from "../api";
 import type { Parameters } from "../useParameters";
 import type { ChecksState } from "../useChecks";
@@ -5,13 +6,15 @@ import type { Exporter } from "../useExport";
 import type { Designs } from "../useDesigns";
 import type { PresetsState } from "../usePresets";
 import ChecksPanel from "./ChecksPanel";
-import { isVisible } from "../schema";
+import { isVisible, type PartsField, type Points } from "../schema";
 import ParameterField from "./ParameterField";
 import DesignsPanel from "./DesignsPanel";
 import PresetPicker from "./PresetPicker";
 
 function Settings({ generator, params }: { generator: GeneratorInfo | null; params: Parameters }) {
   const { state, values, setValue, reset, atDefaults, retry } = params;
+  // Which part of the curve is selected (shared by the curve editor's bands and the part settings)
+  const [part, setPart] = useState(0);
   return (
     <section className="section" aria-labelledby="section-settings">
       <div className="section__head">
@@ -57,20 +60,30 @@ function Settings({ generator, params }: { generator: GeneratorInfo | null; para
 
       {generator && state.status === "ready" && state.fields.length > 0 && (
         <form className="params" onSubmit={(e) => e.preventDefault()}>
-          {state.fields
-            .filter((f) => isVisible(f, values))
-            .map((f) => {
-              const scaleValue = f.kind === "curve" && f.scaleKey ? values[f.scaleKey] : undefined;
+          {(() => {
+            const visible = state.fields.filter((f) => isVisible(f, values));
+            // part settings are on screen: the curve whose stretches they belong to shows them as bands
+            const partsField = visible.find((f): f is PartsField => f.kind === "parts");
+            const partCount = partsField && Array.isArray(values[partsField.key]) ? (values[partsField.key] as unknown[]).length : 1;
+            const selected = Math.min(part, partCount - 1);
+            return visible.map((f) => {
+              const curveOf = f.kind === "parts" ? state.fields.find((c) => c.key === f.curveKey) : f;
+              const scaleKey = curveOf?.kind === "curve" ? curveOf.scaleKey : null;
+              const scaleValue = scaleKey ? values[scaleKey] : undefined;
+              const linked = partsField && (f.kind === "parts" || (f.kind === "curve" && f.key === partsField.curveKey));
+              const points = partsField?.curveKey ? values[partsField.curveKey] : undefined;
               return (
                 <ParameterField
                   key={`${generator.id}-${f.key}`}
                   field={f}
                   value={values[f.key]}
                   scale={typeof scaleValue === "number" ? scaleValue : undefined}
+                  link={linked ? { selected, onSelect: setPart, points: Array.isArray(points) ? (points as Points) : undefined } : undefined}
                   onChange={(v) => setValue(f.key, v)}
                 />
               );
-            })}
+            });
+          })()}
         </form>
       )}
     </section>

@@ -18,6 +18,8 @@ type Props = {
   value: Value | undefined;
   /** The height in mm that a height of 1 stands for (labels only); % is shown when unknown. */
   scale?: number;
+  /** When the vase is styled part by part: the bands between the points are clickable and the selected part is shaded. */
+  segments?: { selected: number; onSelect: (index: number) => void };
   onChange: (value: Value) => void;
 };
 
@@ -46,7 +48,7 @@ function DraftNumber({ value, label, disabled, onCommit }: { value: number; labe
   );
 }
 
-export default function CurveEditor({ field, value, scale, onChange }: Props) {
+export default function CurveEditor({ field, value, scale, segments, onChange }: Props) {
   const uid = useId();
   const svg = useRef<SVGSVGElement>(null);
   const dragging = useRef<number | null>(null);
@@ -173,6 +175,26 @@ export default function CurveEditor({ field, value, scale, onChange }: Props) {
         ))}
         <line className="curve__base" x1={MARGIN_X - 6} y1={BASE_Y} x2={W - MARGIN_X + 6} y2={BASE_Y} />
         <line className="curve__axis" x1={AXIS_X} y1={MARGIN_Y - 6} x2={AXIS_X} y2={BASE_Y} />
+        {segments &&
+          points.slice(0, -1).map(([t0], i) => {
+            const top = y(points[i + 1][0]);
+            return (
+              <g key={`band${i}`}>
+                <rect
+                  className={`curve__band${segments.selected === i ? " curve__band--selected" : ""}`}
+                  x={MARGIN_X - 6}
+                  y={top}
+                  width={W - 2 * MARGIN_X + 12}
+                  height={y(t0) - top}
+                  aria-hidden="true"
+                  onPointerDown={() => segments.onSelect(i)}
+                />
+                <text className={`curve__partlabel${segments.selected === i ? " curve__partlabel--selected" : ""}`} x={W - 13} y={(top + y(t0)) / 2 + 4} textAnchor="middle">
+                  {i + 1}
+                </text>
+              </g>
+            );
+          })}
         <path className="curve__shape" d={outline} />
         {points.map(([t, r], i) => (
           <circle key={`m${i}`} className="curve__mirror" cx={x(-r)} cy={y(t)} r="3" />
@@ -210,6 +232,7 @@ export default function CurveEditor({ field, value, scale, onChange }: Props) {
       <p id={`${uid}-h`} className="param__hint">
         Drag a dot, or focus it and use the arrow keys (Shift for bigger steps; Delete removes an inner point). The
         table below sets exact values.
+        {segments && " Click a numbered band to choose which part the part settings show."}
       </p>
 
       <table className="curve__table">

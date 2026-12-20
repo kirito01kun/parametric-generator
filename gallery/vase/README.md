@@ -1,6 +1,6 @@
 # Vase Maker: presets
 
-Made by `python cli/main.py gallery vase` (generator v0.4.0). Do not edit by hand.
+Made by `python cli/main.py gallery vase` (generator v0.5.0). Do not edit by hand.
 
 ### Classic
 
@@ -115,3 +115,9 @@ Made by `python cli/main.py gallery vase` (generator v0.4.0). Do not edit by han
 ![ogee-urn](ogee-urn.png)
 
 `ogee-urn`: profile=custom, height_mm=120, profile_points=[[0, 18], [0.1, 24], [0.3, 38], [0.6, 29], [0.85, 22], [1, 30]], ribs=12, rib_depth_mm=2
+
+### Banded urn
+
+![banded-urn](banded-urn.png)
+
+`banded-urn`: profile=custom, height_mm=130, style_mode=parts, part_blend_mm=12, profile_points=[[0, 26], [0.2, 33], [0.55, 36], [0.8, 27], [1, 30]], parts=[{"cross_section": "round", "ribs": 0}, {"cross_section": "round", "ribs": 12, "rib_depth_mm": 3, "twist_deg": 90}, {"cross_section": "6 sides", "corner_radius_mm": 4, "twist_deg": -30}, {"cross_section": "round", "flutes": 16, "flute_depth_mm": 2.5}]

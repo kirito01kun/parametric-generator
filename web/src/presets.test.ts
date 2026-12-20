@@ -67,3 +67,30 @@ describe("parsePresets", () => {
     expect(parsePresets([1])).toEqual({});
   });
 });
+
+describe("presets with parts", () => {
+  const partFields = fieldsFromSchema({
+    properties: {
+      profile_points: {
+        type: "array", widget: "profile_curve", minItems: 4, maxItems: 8, default: [[0, 30], [0.3, 36], [0.6, 32], [1, 24]],
+        items: { prefixItems: [{ type: "number", minimum: 0, maximum: 1 }, { type: "number", minimum: 10, maximum: 45 }] },
+      },
+      parts: {
+        type: "array", widget: "part_styles", curve_key: "profile_points", minItems: 3, maxItems: 7,
+        default: [{ ribs: 0 }, { ribs: 0 }, { ribs: 0 }], items: { $ref: "#/$defs/P" },
+      },
+    },
+    $defs: { P: { properties: { ribs: { type: "integer", default: 0, minimum: 0, maximum: 24 } } } },
+  });
+
+  it("gives a preset that adds points as many parts as the curve has stretches", () => {
+    const five = [[0, 30], [0.2, 33], [0.4, 36], [0.7, 32], [1, 24]];
+    const values = presetValues(partFields, { profile_points: five });
+    expect(values.parts).toHaveLength(4);
+  });
+
+  it("keeps the parts a preset lists", () => {
+    const parts = [{ ribs: 3 }, { ribs: 5 }, { ribs: 7 }];
+    expect(presetValues(partFields, { parts }).parts).toEqual(parts);
+  });
+});
