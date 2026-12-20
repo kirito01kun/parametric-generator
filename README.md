@@ -285,7 +285,7 @@ six straight-on views (front, right, back, left, top, bottom). The six share one
 size. The front and right views also mark the width at the base, the widest point and the top (a straight cylinder gets a single
 "width" marker). The header shows the generator, its settings and the checks result. It needs only Pillow and numpy.
 Use it from the UI, from `POST /generators/{id}/export/collage`, or from the command line (`python cli/main.py collage ...`).
-It is meant to double as listing material (M12).
+It is meant to double as listing material (M18).
 
 ---
 
@@ -360,8 +360,14 @@ Each milestone is small, shippable, and reviewable on its own.
 | **M8** ✅ | Vase modulations | Twist, ribs, waves (ripples), fluting, polygonal cross-sections with rounded corners; vase v0.3.0 with eight new presets |
 | **M9** ✅ | Presets + gallery | Preset picker with pictures in the app, gallery pictures of every preset (`python cli/main.py gallery <id>`), a test that fails when a picture is out of date. The preset pack still needs test prints (physical) |
 | **M10** ✅ | Profile curve editor | Drag control points to shape the vase; `custom` profile (vase v0.4.0), `show_when` for fields that only apply to some choices |
-| **M11** | Second generator | Proves the plugin model (e.g. ornament or lamp shade) |
-| **M12** | Selling toolkit | Batch export of size variants, listing images, license template |
+| **M11** | Printer profiles | A printer is a named profile (build volume, nozzle, layer height, material), kept in a file you can edit; `build_volume` choices come from it instead of a hard-coded list; the 180 x 150 x 100 mm box stays the default |
+| **M12** | Print estimates | Estimated print time, filament length, weight and cost for a printer profile, shown in the checks panel and in the views image; numbers are estimates and say so |
+| **M13** | Print-fit advice | Slicer-style hints: overhang and support estimate, best orientation (lay-flat suggestion), and "will it print in vase (spiral) mode" (single wall, wall vs nozzle width); advice, never an error |
+| **M14** | Saved designs | Save the current settings as your own named design (a small JSON file, versioned with the generator), reopen, rename, delete; designs sit beside the built-in presets in the picker |
+| **M15** | Undo and compare | Undo/redo of every setting change (including curve points), and compare two designs side by side (two previews plus a table of differing settings and measurements) |
+| **M16** | Design files and sharing | Export/import a design as one file (settings, generator version, printer profile), opens with a clear message when the generator version is newer or older; copyable link for the web app |
+| **M17** | Second generator | Proves the plugin model (e.g. ornament or lamp shade); uses printer profiles, estimates, saved designs and compare from day one |
+| **M18** | Selling toolkit | Batch export of size variants, listing images, license template |
 
 ---
 
@@ -430,4 +436,4 @@ The sidebar lists the generators the API finds in `generators/`. API docs: http:
 
 ## 15. Next step
 
-Test-print the vase presets (M2 definition of done), and look at their views images and checks. Then **M11** (a second generator, which proves the plugin model and puts the picker, the curve editor and the build volumes to work on a different shape) or **M12** (selling toolkit: size variants, listing images, license).
+Test-print the vase presets (M2 definition of done), and look at their views images and checks. Then **M11** (printer profiles), the first of the print-readiness (M11 to M13) and design-workflow (M14 to M16) milestones that come before the second generator (**M17**) and the selling toolkit (**M18**).

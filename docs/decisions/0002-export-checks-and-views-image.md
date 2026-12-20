@@ -18,7 +18,7 @@ slider move.
   for this) so the rays are cast only once.
 - **Warnings never block, errors always do.** The UI also disables the button while the quick report has errors.
 - **The views image is drawn on the server with Pillow and numpy** (flat-shaded faces, back to front), not in the browser and not
-  with matplotlib. That makes it testable here, usable from the CLI and a later batch tool (M12), and keeps the dependencies
+  with matplotlib. That makes it testable here, usable from the CLI and a later batch tool (M18), and keeps the dependencies
   small. It is built from a mesh capped at `COLLAGE_CAPS` (128 x 96) and takes about 1-2 s. All text is ASCII so any font works.
 - **The image is allowed even when checks fail**: it shows the result in its header and the issues in its table.
 - **File names come from the settings**: `<generator>-<8 hex of sha1 of the settings>.stl` / `...-views.png`.
