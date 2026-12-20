@@ -3,6 +3,21 @@
 A hollow vase: a surface of revolution with a choice of silhouette and cross-section, optional
 ribs, flutes, ripples and twist, a solid floor and a flat base.
 
+## What it makes
+
+A vase is a surface of revolution, **profile curve x modulation**, with a hollow interior, a thick floor and a flat base.
+Outer surface: `R(t, theta) = profile(t)`, plus ripples, then an optional polygon cross-section, plus ribs, minus flutes. The inside is the outer
+surface moved inward by `wall_mm` measured square to the wall (a numeric slope factor, capped at 3), with a solid floor of `floor_mm`.
+It uses the `tall` print box by default (`wide` is a choice) and returns one closed mesh. The lip is flat; there is no drain hole.
+
+## How it is built
+
+1. Sample the height (rings) and the angle (segments); the mesh is made denser automatically where an effect needs it (see Print tips).
+2. Compute the outer radius `R(t, theta)` from the profile and the effects, as above.
+3. Compute the inner radius by offsetting inward by `wall_mm` square to the wall; refuse the vase with a "Too narrow" message if less than 1 mm of inside radius is left.
+4. Triangulate the outer surface, the inner surface, the lip ring and the floor; stitch them into one closed mesh.
+5. The checks (`validate()`) run on every build; the size check refuses anything wider or taller than the chosen box allows.
+
 ## Parameters
 
 | Parameter | Range | Meaning |
@@ -69,3 +84,17 @@ fluted-urn, ripple-column, ripple-bottle, ripple-twist, and (v0.4, drawn with th
 - The mesh is made denser automatically where an effect needs it: 8 points per flute, a point on every polygon corner, 12 rows per ripple. So these effects never look faceted, whatever `segments` and `rings` say (more triangles, bigger file).
 - Strongly twisted, deep ribs need enough `rings` (about one per 2 mm of height) and `segments`
   (about 6 per rib). With too few, the mesh aliases and `validate()` reports a `thin_wall` error.
+
+## Tests
+
+`generators/vase/tests/` covers each profile and effect, the parameter extremes, the size limit for both boxes, the custom curve, part-by-part
+styling (a single part is bit-for-bit the same as the whole vase), and that every preset passes the checks without errors or warnings.
+Volumes and widths are compared with hand calculations where there is one.
+
+## Status and ideas
+
+Finished for now. The presets have **not been test-printed**; that is the one thing left before a preset is called sellable.
+Ideas that were never built, kept here so they are not lost: `lip_radius_mm` and `lip_thickness_mm`; a `rib_profile` choice (round, sharp, sine);
+a vase-mode-friendly option that sets the wall to a multiple of the line width (today the print advice only tells you whether the shape suits vase mode);
+`drain_hole_mm`; a `foot_ring` that lifts the base slightly; a `watertight_insert` liner for real flowers; a Voronoi or cell texture; a `resolution`
+preset (the `segments` and `rings` settings do this for now) and a `seed` for random textures.

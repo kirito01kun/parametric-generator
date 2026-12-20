@@ -38,7 +38,7 @@ Inside the zip, `.share-manifest.json` records a fingerprint of every file at pa
 Leave it in: it is how `apply` later tells what the other side really changed.
 
 Tip: give the AI one clear task along with the zip, for example
-"Implement M1 from README section 11, follow AGENTS.md, add tests, send back a zip."
+"Add a picture-frame generator as described in docs/adding-a-generator.md, follow AGENTS.md, add tests, send back a zip."
 
 ### 2. Apply: bring the updated zip back
 

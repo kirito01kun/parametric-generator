@@ -2,7 +2,7 @@
 
     items = advise(mesh, printer)     # list of dicts: code, title, message, data
 
-Three kinds of hint (README M13, docs/decisions/0009-print-fit-advice.md):
+Three kinds of hint (docs/decisions/0009-print-fit-advice.md):
 
 * ``supports``     do the overhangs need support, and about how much plastic would it be
 * ``orientation``  would printing it upside down, on its side or on a big flat face need much less support

@@ -1,6 +1,6 @@
 # 0006: Roadmap: print readiness and design workflow (M11 to M16)
 
-Date: 2026-12-20. Status: proposed (order and scope open for review).
+Date: 2026-12-20. Status: superseded by 0013. M11 to M14 were built; M15 to M18 were dropped.
 
 ## Context
 M0 to M10 give one good generator with checks, presets, a gallery and a curve editor. Before adding a second generator, the tool itself

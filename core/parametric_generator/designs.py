@@ -1,4 +1,4 @@
-"""Your own saved designs: named sets of settings, one small JSON file each (README M14).
+"""Your own saved designs: named sets of settings, one small JSON file each (docs/decisions/0010-saved-designs.md).
 
     designs/<generator id>/<design id>.json
         {"name": "Tall blue vase", "generator": "vase", "generator_version": "0.4.0",

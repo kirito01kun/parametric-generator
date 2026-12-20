@@ -15,7 +15,7 @@ import numpy as np
 import trimesh
 
 # Resolution fields a generator may have; the preview never goes above these values.
-# Export uses the values as given, so only the resolution differs (README section 7).
+# Export uses the values as given, so only the resolution differs (docs/architecture.md, section 5).
 PREVIEW_CAPS: dict[str, int] = {"segments": 96, "rings": 64}
 # The views image is drawn from a somewhat finer mesh than the live preview.
 COLLAGE_CAPS: dict[str, int] = {"segments": 128, "rings": 96}

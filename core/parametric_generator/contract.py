@@ -8,7 +8,7 @@ from pydantic import BaseModel
 class Generator:
     """Base class for generators.
 
-    Rules (see README section 4): millimetres, Z-up, bottom at Z = 0, one watertight mesh,
+    Rules (see docs/architecture.md, section 3): millimetres, Z-up, bottom at Z = 0, one watertight mesh,
     deterministic output, no I/O.
     """
 

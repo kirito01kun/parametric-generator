@@ -1,4 +1,4 @@
-"""Printability checks (README section 5).
+"""Printability checks (docs/architecture.md, section 4).
 
 `validate(mesh)` returns a list of `Issue`. An "error" blocks export, a "warning" is only shown.
 
