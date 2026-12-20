@@ -63,7 +63,7 @@ def test_picture_of_an_unknown_preset_is_404_and_cannot_reach_other_files():
 
 def test_schema_offers_both_build_volumes_and_defaults_to_tall():
     prop = client.get("/api/generators/vase/schema").json()["properties"]["build_volume"]
-    assert prop["enum"] == ["tall", "wide"] and prop["default"] == "tall"
+    assert set(prop["enum"]) == {"tall", "wide"} and prop["default"] == "tall"  # the choices follow config/printers.json
     assert "100 \u00d7 150 \u00d7 180" in prop["description"]
 
 
@@ -148,3 +148,17 @@ def test_preview_explains_settings_that_do_not_fit():
 
 def test_preview_of_an_unknown_generator_is_404():
     assert client.post("/api/generators/nope/preview", json={}).status_code == 404
+
+
+def test_printer_endpoint_describes_the_active_profile():
+    body = client.get("/api/printer").json()
+    assert body["id"] == "generic-180x150x100" and body["material"] == "PLA" and body["nozzle_mm"] == 0.4
+    assert body["volumes"]["wide"]["print_box_mm"] == [180, 150, 100]
+    assert body["volumes"]["tall"]["safe_size_mm"] == [90, 140, 170]
+    assert body["default_volume"] == "wide" and body["material_density_g_cm3"] == 1.24
+
+
+def test_printers_endpoint_lists_profiles_and_the_active_one():
+    body = client.get("/api/printers").json()
+    assert body["active"] == "generic-180x150x100"
+    assert [p["id"] for p in body["printers"]] == ["generic-180x150x100"]

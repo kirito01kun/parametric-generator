@@ -27,6 +27,7 @@ from parametric_generator.build_volume import (  # noqa: E402
     print_box,
     volume_name_of,
 )
+from parametric_generator.printers import active_printer, all_printers, describe_printer  # noqa: E402
 from parametric_generator.collage import render_collage, summarize_params  # noqa: E402
 from parametric_generator.export import stl_bytes  # noqa: E402
 from parametric_generator.gallery import gallery_dir, load_presets  # noqa: E402
@@ -52,6 +53,20 @@ def list_generators():
         {"id": g.id, "name": g.name, "version": g.version}
         for g in (registry.get(gid) for gid in registry.available())
     ]
+
+
+@app.get("/api/printer")
+def printer():
+    """The active printer profile (config/printers.json): nozzle, layer height, material, safety margin and the
+    print boxes with their safe sizes."""
+    return describe_printer(active_printer())
+
+
+@app.get("/api/printers")
+def printers():
+    """Every profile in the file, and which one is active."""
+    active = active_printer().id
+    return {"active": active, "printers": [describe_printer(p) for p in all_printers().values()]}
 
 
 @app.get("/api/generators/{generator_id}/schema")

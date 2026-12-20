@@ -4,6 +4,7 @@
     report.ok            # False when an error blocks export
     report.issues        # errors and warnings (see validate.py)
     report.measurements  # size, volume, triangles, bed contact, thinnest wall, overhang
+    report.estimate      # rough print time, filament, weight and cost for the active printer (or None)
 
 Used by the CLI, the API (checks panel and export gate) and the collage image.
 """
@@ -16,6 +17,8 @@ import numpy as np
 import trimesh
 
 from .build_volume import safe_size, volume_name_of
+from .estimate import estimate
+from .printers import active_printer
 from .validate import (
     DEFAULT_BUILD_VOLUME_MM,
     DEFAULT_OVERHANG_LIMIT_DEG,
@@ -32,6 +35,7 @@ from .validate import (
 class Report:
     issues: list[Issue]
     measurements: dict[str, Any]
+    estimate: dict[str, Any] | None = None  # rough time, filament and cost (estimate.py); None for a mesh that is not solid
 
     @property
     def errors(self) -> list[Issue]:
@@ -59,6 +63,7 @@ class Report:
             "summary": self.summary(),
             "issues": [asdict(i) for i in self.issues],
             "measurements": self.measurements,
+            "estimate": self.estimate,
         }
 
 
@@ -83,4 +88,4 @@ def check(mesh: trimesh.Trimesh, params: Any = None, *, wall_samples: int = DEFA
         "overhang_worst_deg": round(over_worst, 1) if over_worst is not None else None,
         "safe_size_mm": [float(v) for v in box],
     }
-    return Report(issues=issues, measurements=measurements)
+    return Report(issues=issues, measurements=measurements, estimate=estimate(mesh, active_printer()) if solid else None)

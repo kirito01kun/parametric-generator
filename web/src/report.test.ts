@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filenameFromDisposition, measurementRows, statusOf, type Measurements, type Report } from "./report";
+import { estimateRows, filenameFromDisposition, formatDuration, measurementRows, statusOf, type Estimate, type Measurements, type Report } from "./report";
 
 const measurements: Measurements = {
   size_mm: [84.06, 84.06, 80],
@@ -50,4 +50,41 @@ describe("measurementRows", () => {
 describe("filenameFromDisposition", () => {
   it("reads a quoted name", () => expect(filenameFromDisposition('attachment; filename="vase-948f41f1.stl"', "x.stl")).toBe("vase-948f41f1.stl"));
   it("falls back when there is no header", () => expect(filenameFromDisposition(null, "model.stl")).toBe("model.stl"));
+});
+
+const estimate: Estimate = {
+  printed_volume_cm3: 16.56,
+  filament_m: 6.89,
+  weight_g: 20.5,
+  time_min: 80,
+  cost: null,
+  currency: "USD",
+  layers: 200,
+  assumptions: { printer: "Generic", material: "PLA", nozzle_mm: 0.4, layer_height_mm: 0.2, perimeters: 2, top_bottom_layers: 4, infill_percent: 15 },
+};
+
+describe("estimateRows", () => {
+  it("formats time, filament and says what it assumes", () => {
+    const out = estimateRows(estimate)!;
+    expect(out.rows).toEqual([
+      { label: "Print time", value: "about 1 h 20 min" },
+      { label: "Filament", value: "20.5 g, 6.89 m" },
+    ]);
+    expect(out.basis).toBe("PLA, 0.4 mm nozzle, 0.2 mm layers, 15% infill, 2 wall lines");
+  });
+  it("adds the cost only when a price is set", () => {
+    expect(estimateRows({ ...estimate, cost: 6.4, currency: "MAD" })!.rows[2]).toEqual({ label: "Material cost", value: "6.40 MAD" });
+  });
+  it("is null without an estimate", () => {
+    expect(estimateRows(null)).toBeNull();
+    expect(estimateRows(undefined)).toBeNull();
+  });
+});
+
+describe("formatDuration", () => {
+  it("uses minutes below an hour and hours with two-digit minutes above", () => {
+    expect(formatDuration(45)).toBe("45 min");
+    expect(formatDuration(60)).toBe("1 h 00 min");
+    expect(formatDuration(125)).toBe("2 h 05 min");
+  });
 });

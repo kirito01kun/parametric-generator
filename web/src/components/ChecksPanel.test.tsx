@@ -18,6 +18,30 @@ const report: Report = {
   },
 };
 
+describe("ChecksPanel estimate", () => {
+  const withEstimate: Report = {
+    ...report,
+    estimate: {
+      printed_volume_cm3: 16.56, filament_m: 6.89, weight_g: 20.5, time_min: 80, cost: null, currency: "USD", layers: 200,
+      assumptions: { printer: "Generic", material: "PLA", nozzle_mm: 0.4, layer_height_mm: 0.2, perimeters: 2, top_bottom_layers: 4, infill_percent: 15 },
+    },
+  };
+
+  it("shows the rough estimate and says it is one", () => {
+    const html = renderToStaticMarkup(<ChecksPanel state={{ status: "ready", report: withEstimate }} hasGenerator />);
+    expect(html).toContain("Print estimate");
+    expect(html).toContain("about 1 h 20 min");
+    expect(html).toContain("20.5 g, 6.89 m");
+    expect(html).toContain("Rough estimate for PLA");
+    expect(html).not.toContain("Material cost");
+  });
+
+  it("leaves the estimate out when there is none", () => {
+    const html = renderToStaticMarkup(<ChecksPanel state={{ status: "ready", report }} hasGenerator />);
+    expect(html).not.toContain("Print estimate");
+  });
+});
+
 describe("ChecksPanel", () => {
   it("shows the summary, the issue with its severity word, and the measurements", () => {
     const html = renderToStaticMarkup(<ChecksPanel state={{ status: "ready", report }} hasGenerator />);

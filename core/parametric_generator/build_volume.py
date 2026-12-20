@@ -1,5 +1,8 @@
 """Print box variants: the printer's build volume can be used in different orientations.
 
+The variants are read from the active printer profile (config/printers.json). The table below
+describes the shipped profile.
+
 A generator that cares about orientation adds a `build_volume` parameter (one of the names below).
 Its parameter limits are then checked against the safe size (print box minus margins) of the
 chosen variant. `validate()` takes the same safe size, so every check agrees.
@@ -7,20 +10,22 @@ chosen variant. `validate()` takes the same safe size, so every check agrees.
     wide   180 x 150 x 100 mm   low, broad things: ornaments, coasters, wall art
     tall   100 x 150 x 180 mm   tall things: vases, lamp bases
 
-To add a variant, add one line to BUILD_VOLUMES_MM (and add its name to the generators' `Literal`).
+To add a variant, add it to `build_volumes` in config/printers.json; generators pick it up
+(their `build_volume` choice is built from this table).
 """
 from __future__ import annotations
 
 import copy
 from typing import Any
 
-# Print box (X, Y, Z in mm) per variant.
-BUILD_VOLUMES_MM: dict[str, tuple[float, float, float]] = {
-    "wide": (180.0, 150.0, 100.0),
-    "tall": (100.0, 150.0, 180.0),
-}
-DEFAULT_VOLUME = "wide"  # used by generators that have no `build_volume` parameter
-SAFETY_MARGIN_MM = 5.0  # per side: brim/skirt, bed edges, slicer placement
+from .printers import active_printer
+
+# The variants come from the active printer profile (core/parametric_generator/printers.py,
+# config/printers.json), so a new box is a change to that file, not to code.
+_PRINTER = active_printer()
+BUILD_VOLUMES_MM: dict[str, tuple[float, float, float]] = {n: tuple(b) for n, b in _PRINTER.build_volumes.items()}  # type: ignore[misc]
+DEFAULT_VOLUME = _PRINTER.default_volume  # used by generators that have no `build_volume` parameter
+SAFETY_MARGIN_MM = _PRINTER.safety_margin_mm  # per side: brim/skirt, bed edges, slicer placement
 
 
 def print_box(name: str) -> tuple[float, float, float]:

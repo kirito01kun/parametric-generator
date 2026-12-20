@@ -1,4 +1,4 @@
-import { measurementRows, statusOf } from "../report";
+import { estimateRows, measurementRows, statusOf } from "../report";
 import type { ChecksState } from "../useChecks";
 
 type Props = { state: ChecksState; hasGenerator: boolean };
@@ -64,6 +64,25 @@ export default function ChecksPanel({ state, hasGenerator }: Props) {
               </div>
             ))}
           </dl>
+          {(() => {
+            const est = estimateRows(report.estimate);
+            return est ? (
+              <>
+                <h4 className="checks__subtitle">Print estimate</h4>
+                <dl className="checks__facts">
+                  {est.rows.map((row) => (
+                    <div key={row.label} className="checks__fact">
+                      <dt>{row.label}</dt>
+                      <dd>{row.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="checks__note">
+                  Rough estimate for {est.basis}. Your slicer will differ, and supports and brims are not counted.
+                </p>
+              </>
+            ) : null;
+          })()}
           <p className="checks__note">Quick check. The full check runs again when you export.</p>
         </div>
       )}

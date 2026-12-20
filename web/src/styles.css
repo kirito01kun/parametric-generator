@@ -546,6 +546,13 @@ code {
   color: var(--warn);
 }
 
+.checks__subtitle {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
 .checks__facts {
   display: flex;
   flex-direction: column;

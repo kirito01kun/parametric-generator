@@ -1,0 +1,36 @@
+{
+  "_help": "Printer profiles. Edit or add your own, then set \"active\" to its id (or set the PG_PRINTER environment variable). Sizes are in mm. The volumes 'wide' and 'tall' must stay: the built-in presets use them. print_settings and filament_cost_per_kg (your price per kg, in 'currency') only feed the rough print estimates. Details: docs/decisions/0007-printer-profiles.md",
+  "active": "generic-180x150x100",
+  "materials": {
+    "PLA": {"density_g_cm3": 1.24},
+    "PETG": {"density_g_cm3": 1.27},
+    "ABS": {"density_g_cm3": 1.04},
+    "ASA": {"density_g_cm3": 1.07},
+    "TPU": {"density_g_cm3": 1.21}
+  },
+  "printers": {
+    "generic-180x150x100": {
+      "name": "Generic FDM 180 x 150 x 100",
+      "nozzle_mm": 0.4,
+      "layer_height_mm": 0.2,
+      "material": "PLA",
+      "safety_margin_mm": 5,
+      "filament_cost_per_kg": null,
+      "currency": "USD",
+      "print_settings": {
+        "perimeters": 2,
+        "top_bottom_layers": 4,
+        "infill_percent": 15,
+        "print_speed_mm_s": 45,
+        "max_flow_mm3_s": 11,
+        "layer_overhead_s": 3,
+        "filament_diameter_mm": 1.75
+      },
+      "default_volume": "wide",
+      "build_volumes": {
+        "wide": [180, 150, 100],
+        "tall": [100, 150, 180]
+      }
+    }
+  }
+}

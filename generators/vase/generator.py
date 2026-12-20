@@ -62,7 +62,7 @@ ProfilePoint = tuple[
 
 
 class VaseParams(BaseModel):
-    build_volume: Literal["tall", "wide"] = Field(
+    build_volume: Literal[tuple(BUILD_VOLUMES_MM)] = Field(  # type: ignore[valid-type]  # names come from config/printers.json
         "tall",
         description="Print box the vase must fit: " + ", ".join(describe(n) for n in BUILD_VOLUMES_MM),
     )

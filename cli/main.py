@@ -23,6 +23,7 @@ from parametric_generator.build_volume import describe, safe_size, volume_name_o
 from parametric_generator.collage import render_collage, summarize_params  # noqa: E402
 from parametric_generator.export import export_stl  # noqa: E402
 from parametric_generator.gallery import gallery_dir, load_presets, render_gallery, stale_presets  # noqa: E402
+from parametric_generator.printers import active_printer, all_printers  # noqa: E402
 from parametric_generator.report import check  # noqa: E402
 from parametric_generator.validate import has_errors, validate  # noqa: E402
 
@@ -31,6 +32,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Parametric Generator CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("list", help="list generators")
+    sub.add_parser("printers", help="show the printer profiles (config/printers.json) and the active one")
     ex = sub.add_parser("export", help="build a model and write an STL")
     co = sub.add_parser("collage", help="write a PNG of the model from every direction, with measurements")
     ga = sub.add_parser("gallery", help="draw a picture of every preset into gallery/<generator>/")
@@ -47,6 +49,18 @@ def main() -> int:
 
     if args.cmd == "list":
         print("\n".join(registry.available()) or "No generators found.")
+        return 0
+
+    if args.cmd == "printers":
+        active = active_printer().id
+        for pid, p in all_printers().items():
+            print(f"{'*' if pid == active else ' '} {pid}: {p.name} | nozzle {p.nozzle_mm:g} mm, layer {p.layer_height_mm:g} mm, {p.material}, "
+                  f"margin {p.safety_margin_mm:g} mm per side")
+            for name in p.build_volumes:
+                x, y, z = p.build_volumes[name]
+                sx, sy, sz = p.safe_size(name)
+                print(f"      {name}{' (default)' if name == p.default_volume else ''}: print box {x:g} x {y:g} x {z:g} mm, "
+                      f"models up to {sx:g} x {sy:g} x {sz:g} mm")
         return 0
 
     gen = registry.get(args.generator)

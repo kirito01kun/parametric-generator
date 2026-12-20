@@ -18,6 +18,7 @@ import numpy as np
 import trimesh
 from PIL import Image, ImageDraw, ImageFont
 
+from .estimate import format_duration
 from .report import Report
 
 SS = 2  # supersampling: draw at 2x and shrink for smooth edges
@@ -399,6 +400,12 @@ def render_collage(
         rows.append(("Thinnest wall", _fmt(m.get("min_wall_mm"), "{:.2f} mm"), INK))
         rows.append(("Base contact", _fmt(m.get("bed_contact_mm2"), "{:.0f} mm2"), INK))
     rows.append(("Triangles", f"{len(mesh.faces):,}", INK))
+    est = report.estimate if report else None
+    if est:
+        rows.append(("Filament (est.)", f"{est['weight_g']:g} g, {est['filament_m']:g} m", INK))
+        rows.append(("Print time (est.)", format_duration(est["time_min"]), INK))
+        if est["cost"] is not None:
+            rows.append(("Material cost (est.)", f"{est['cost']:g} {est['currency']}", INK))
     for label, value in facts or []:
         rows.append((label, value, INK))
     _table(canvas, ix + 30, iy + 80, table_w, ih - 100, rows, report.issues if report else [])

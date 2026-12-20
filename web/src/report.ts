@@ -13,7 +13,33 @@ export type Measurements = {
   overhang_worst_deg: number | null;
 };
 
-export type Report = { ok: boolean; summary: string; issues: Issue[]; measurements: Measurements };
+/** Rough print time, filament and cost for the active printer (null when the model is not a solid). */
+export type Estimate = {
+  printed_volume_cm3: number;
+  filament_m: number;
+  weight_g: number;
+  time_min: number;
+  cost: number | null;
+  currency: string;
+  layers: number;
+  assumptions: {
+    printer: string;
+    material: string;
+    nozzle_mm: number;
+    layer_height_mm: number;
+    perimeters: number;
+    top_bottom_layers: number;
+    infill_percent: number;
+  };
+};
+
+export type Report = {
+  ok: boolean;
+  summary: string;
+  issues: Issue[];
+  measurements: Measurements;
+  estimate?: Estimate | null;
+};
 
 export type Status = "passed" | "warnings" | "errors";
 
@@ -49,4 +75,23 @@ export function measurementRows(m: Measurements): { label: string; value: string
 export function filenameFromDisposition(header: string | null, fallback: string): string {
   const match = header?.match(/filename="?([^";]+)"?/i);
   return match ? match[1] : fallback;
+}
+
+/** "45 min", "2 h 05 min". */
+export function formatDuration(minutes: number): string {
+  const m = Math.round(minutes);
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min`;
+}
+
+/** The estimate as rows to show, and the one-line description of what it assumes. Null without an estimate. */
+export function estimateRows(e: Estimate | null | undefined): { rows: { label: string; value: string }[]; basis: string } | null {
+  if (!e) return null;
+  const a = e.assumptions;
+  const rows = [
+    { label: "Print time", value: `about ${formatDuration(e.time_min)}` },
+    { label: "Filament", value: `${e.weight_g.toFixed(1)} g, ${e.filament_m.toFixed(2)} m` },
+  ];
+  if (e.cost !== null) rows.push({ label: "Material cost", value: `${e.cost.toFixed(2)} ${e.currency}` });
+  const basis = `${a.material}, ${a.nozzle_mm} mm nozzle, ${a.layer_height_mm} mm layers, ${a.infill_percent}% infill, ${a.perimeters} wall lines`;
+  return { rows, basis };
 }
