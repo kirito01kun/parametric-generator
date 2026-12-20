@@ -1,6 +1,7 @@
 import { parsePrintBox } from "./bed";
 import { decodeMesh, type Mesh } from "./mesh";
 import { filenameFromDisposition, type Report } from "./report";
+import { parseDesigns, type Design } from "./designs";
 import { parsePresets, type Presets } from "./presets";
 import type { ParamSchema, Values } from "./schema";
 
@@ -95,4 +96,47 @@ export async function downloadExport(generatorId: string, kind: ExportKind, valu
 async function refusalMessage(res: Response, fallback: string): Promise<string> {
   const body = await res.json().catch(() => null);
   return typeof body?.detail === "string" ? body.detail : fallback;
+}
+
+// Saved designs ------------------------------------------------------------------------------
+
+/** The API refused a design request (422, 404); the message is written for the person. */
+export class DesignRequestError extends Error {}
+
+const designsUrl = (generatorId: string, designId?: string) =>
+  `/api/generators/${encodeURIComponent(generatorId)}/designs${designId ? `/${encodeURIComponent(designId)}` : ""}`;
+
+async function designFailure(res: Response): Promise<Error> {
+  const body = await res.json().catch(() => null);
+  if ((res.status === 422 || res.status === 404) && typeof body?.detail === "string") return new DesignRequestError(body.detail);
+  return new Error(`API answered ${res.status}`);
+}
+
+export async function fetchDesigns(generatorId: string): Promise<Design[]> {
+  const res = await fetch(designsUrl(generatorId));
+  if (!res.ok) throw await designFailure(res);
+  return parseDesigns(await res.json());
+}
+
+const json = (body: unknown): RequestInit => ({
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});
+
+export async function createDesign(generatorId: string, name: string, values: Values): Promise<Design> {
+  const res = await fetch(designsUrl(generatorId), { method: "POST", ...json({ name, values }) });
+  if (!res.ok) throw await designFailure(res);
+  return parseDesigns([await res.json()])[0];
+}
+
+/** Rename (`name`) and/or replace the settings (`values`). */
+export async function updateDesign(generatorId: string, designId: string, change: { name?: string; values?: Values }): Promise<Design> {
+  const res = await fetch(designsUrl(generatorId, designId), { method: "PUT", ...json(change) });
+  if (!res.ok) throw await designFailure(res);
+  return parseDesigns([await res.json()])[0];
+}
+
+export async function deleteDesign(generatorId: string, designId: string): Promise<void> {
+  const res = await fetch(designsUrl(generatorId, designId), { method: "DELETE" });
+  if (!res.ok) throw await designFailure(res);
 }

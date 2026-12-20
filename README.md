@@ -290,6 +290,20 @@ The profile also holds the slicer-like settings (wall lines, infill, speed) and 
 **print estimate** (time, filament length and weight, cost) in the checks panel and the views image. It is a formula, not a slicer, and
 it is labelled as an estimate; see `docs/decisions/0008-print-estimates.md` for what it assumes and how to tune it to your printer.
 
+### 8.0.1 Print advice
+
+Next to the checks and the estimate, the panel gives **print advice** (`core/parametric_generator/advice.py`): whether supports are
+needed and about how many grams, a better orientation when turning the model (upside down, on its side, on a big flat face) saves
+a clear amount of support, and for open containers whether the shape could print in **vase (spiral) mode**. It is advice from the
+mesh alone: it never turns the report into an error and never blocks an export. See `docs/decisions/0009-print-fit-advice.md`.
+
+### 8.0.2 My designs
+
+The **My designs** section (above the presets) keeps your own settings: type a name, press Save, and the current settings are written to
+`designs/<generator>/<name>.json`. Click a design to bring it back; **Update** replaces its settings with the current ones, **Rename** and
+**Delete** do what they say. Designs are plain JSON files (see `docs/decisions/0010-saved-designs.md`), checked with the generator before saving,
+and marked when they were saved with an older version of the generator. Set `PG_DESIGNS_DIR` to keep them elsewhere.
+
 ### 8.1 The views image (collage)
 
 `core/parametric_generator/collage.py` draws one PNG (2800 × 1850 px): an isometric view with a measurements table, and the
@@ -374,8 +388,8 @@ Each milestone is small, shippable, and reviewable on its own.
 | **M10** ✅ | Profile curve editor | Drag control points to shape the vase; `custom` profile (vase v0.4.0), `show_when` for fields that only apply to some choices |
 | **M11** ✅ | Printer profiles | A printer is a named profile (build volume, nozzle, layer height, material), kept in a file you can edit; `build_volume` choices come from it instead of a hard-coded list; the 180 x 150 x 100 mm box stays the default |
 | **M12** ✅ | Print estimates | Estimated print time, filament length, weight and cost for a printer profile, shown in the checks panel and in the views image; numbers are estimates and say so |
-| **M13** | Print-fit advice | Slicer-style hints: overhang and support estimate, best orientation (lay-flat suggestion), and "will it print in vase (spiral) mode" (single wall, wall vs nozzle width); advice, never an error |
-| **M14** | Saved designs | Save the current settings as your own named design (a small JSON file, versioned with the generator), reopen, rename, delete; designs sit beside the built-in presets in the picker |
+| **M13** ✅ | Print-fit advice | Slicer-style hints: overhang and support estimate, best orientation (lay-flat suggestion), and "will it print in vase (spiral) mode" (single wall, wall vs nozzle width); advice, never an error |
+| **M14** ✅ | Saved designs | Save the current settings as your own named design (a small JSON file, versioned with the generator), reopen, rename, delete; designs sit beside the built-in presets in the picker |
 | **M15** | Undo and compare | Undo/redo of every setting change (including curve points), and compare two designs side by side (two previews plus a table of differing settings and measurements) |
 | **M16** | Design files and sharing | Export/import a design as one file (settings, generator version, printer profile), opens with a clear message when the generator version is newer or older; copyable link for the web app |
 | **M17** | Second generator | Proves the plugin model (e.g. ornament or lamp shade); uses printer profiles, estimates, saved designs and compare from day one |
@@ -448,4 +462,4 @@ The sidebar lists the generators the API finds in `generators/`. API docs: http:
 
 ## 15. Next step
 
-Test-print the vase presets (M2 definition of done), and look at their views images and checks. Then **M13** (print-fit advice), the next of the print-readiness (M11 to M13) and design-workflow (M14 to M16) milestones that come before the second generator (**M17**) and the selling toolkit (**M18**).
+Test-print the vase presets (M2 definition of done), and look at their views images and checks. Then **M15** (undo and compare), the next of the design-workflow milestones (M14 to M16; print readiness M11 to M13 and saved designs M14 are done) that come before the second generator (**M17**) and the selling toolkit (**M18**).

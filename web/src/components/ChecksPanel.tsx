@@ -83,6 +83,20 @@ export default function ChecksPanel({ state, hasGenerator }: Props) {
               </>
             ) : null;
           })()}
+          {report.advice && report.advice.length > 0 && (
+            <>
+              <h4 className="checks__subtitle">Print advice</h4>
+              <ul className="advice">
+                {report.advice.map((item) => (
+                  <li key={item.code} className={`advice__item advice__item--${item.code}`}>
+                    <strong className="advice__title">{item.title}</strong>
+                    <span className="advice__message">{item.message}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="checks__note">Advice from the shape alone. It never blocks an export.</p>
+            </>
+          )}
           <p className="checks__note">Quick check. The full check runs again when you export.</p>
         </div>
       )}

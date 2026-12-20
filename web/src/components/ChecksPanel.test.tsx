@@ -18,6 +18,29 @@ const report: Report = {
   },
 };
 
+describe("ChecksPanel advice", () => {
+  const withAdvice: Report = {
+    ...report,
+    advice: [
+      { code: "supports", title: "Supports needed", message: "1178 mm² leans out more than 45° from vertical." },
+      { code: "orientation", title: "Print it upside down", message: "Printed upside down it needs about 0.0 g of support." },
+    ],
+  };
+
+  it("lists each hint with its title and says advice never blocks an export", () => {
+    const html = renderToStaticMarkup(<ChecksPanel state={{ status: "ready", report: withAdvice }} hasGenerator />);
+    expect(html).toContain("Print advice");
+    expect(html).toContain("Supports needed</strong>");
+    expect(html).toContain("Print it upside down");
+    expect(html).toContain("never blocks an export");
+  });
+
+  it("shows no advice block when there is none", () => {
+    expect(renderToStaticMarkup(<ChecksPanel state={{ status: "ready", report }} hasGenerator />)).not.toContain("Print advice");
+    expect(renderToStaticMarkup(<ChecksPanel state={{ status: "ready", report: { ...report, advice: [] } }} hasGenerator />)).not.toContain("Print advice");
+  });
+});
+
 describe("ChecksPanel estimate", () => {
   const withEstimate: Report = {
     ...report,

@@ -33,12 +33,16 @@ export type Estimate = {
   };
 };
 
+/** A print-fit hint (supports, a better orientation, vase mode). Advice only: it never changes the result. */
+export type Advice = { code: string; title: string; message: string; data?: Record<string, unknown> };
+
 export type Report = {
   ok: boolean;
   summary: string;
   issues: Issue[];
   measurements: Measurements;
   estimate?: Estimate | null;
+  advice?: Advice[];
 };
 
 export type Status = "passed" | "warnings" | "errors";

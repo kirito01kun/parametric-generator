@@ -9,6 +9,7 @@ import { useParameters } from "./useParameters";
 import { usePreview } from "./usePreview";
 import { useChecks } from "./useChecks";
 import { useExport } from "./useExport";
+import { useDesigns } from "./useDesigns";
 import { usePresets } from "./usePresets";
 
 export default function App() {
@@ -27,6 +28,7 @@ export default function App() {
   const checks = useChecks(selected?.id ?? null, params.values, ready);
   const exporter = useExport(selected?.id ?? null, params.values);
   const [presets, retryPresets] = usePresets(selected?.id ?? null);
+  const designs = useDesigns(selected?.id ?? null);
 
   return (
     <div className="app">
@@ -43,6 +45,7 @@ export default function App() {
           generator={selected}
           params={params}
           presets={presets}
+          designs={designs}
           onRetryPresets={retryPresets}
           checks={checks}
           exporter={exporter}

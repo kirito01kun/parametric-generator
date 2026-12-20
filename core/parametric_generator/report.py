@@ -4,18 +4,20 @@
     report.ok            # False when an error blocks export
     report.issues        # errors and warnings (see validate.py)
     report.measurements  # size, volume, triangles, bed contact, thinnest wall, overhang
+    report.advice        # hints, never errors: supports, a better orientation, vase (spiral) mode
     report.estimate      # rough print time, filament, weight and cost for the active printer (or None)
 
 Used by the CLI, the API (checks panel and export gate) and the collage image.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from typing import Any
 
 import numpy as np
 import trimesh
 
+from .advice import advise
 from .build_volume import safe_size, volume_name_of
 from .estimate import estimate
 from .printers import active_printer
@@ -35,6 +37,7 @@ from .validate import (
 class Report:
     issues: list[Issue]
     measurements: dict[str, Any]
+    advice: list[dict[str, Any]] = field(default_factory=list)  # print-fit hints (advice.py): supports, orientation, vase mode
     estimate: dict[str, Any] | None = None  # rough time, filament and cost (estimate.py); None for a mesh that is not solid
 
     @property
@@ -64,10 +67,13 @@ class Report:
             "issues": [asdict(i) for i in self.issues],
             "measurements": self.measurements,
             "estimate": self.estimate,
+            "advice": self.advice,
         }
 
 
-def check(mesh: trimesh.Trimesh, params: Any = None, *, wall_samples: int = DEFAULT_WALL_SAMPLES) -> Report:
+def check(
+    mesh: trimesh.Trimesh, params: Any = None, *, wall_samples: int = DEFAULT_WALL_SAMPLES, with_advice: bool = True
+) -> Report:
     """Validate `mesh` against the print box chosen in `params` (the default box if None)."""
     box = safe_size(volume_name_of(params)) if params is not None else DEFAULT_BUILD_VOLUME_MM
     solid = bool(mesh.is_watertight and mesh.is_winding_consistent and mesh.volume > 0)
@@ -88,4 +94,10 @@ def check(mesh: trimesh.Trimesh, params: Any = None, *, wall_samples: int = DEFA
         "overhang_worst_deg": round(over_worst, 1) if over_worst is not None else None,
         "safe_size_mm": [float(v) for v in box],
     }
-    return Report(issues=issues, measurements=measurements, estimate=estimate(mesh, active_printer()) if solid else None)
+    printer = active_printer()
+    return Report(
+        issues=issues,
+        measurements=measurements,
+        estimate=estimate(mesh, printer) if solid else None,
+        advice=advise(mesh, printer) if solid and with_advice else [],
+    )

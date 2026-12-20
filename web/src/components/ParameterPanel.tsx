@@ -2,10 +2,12 @@ import type { GeneratorInfo } from "../api";
 import type { Parameters } from "../useParameters";
 import type { ChecksState } from "../useChecks";
 import type { Exporter } from "../useExport";
+import type { Designs } from "../useDesigns";
 import type { PresetsState } from "../usePresets";
 import ChecksPanel from "./ChecksPanel";
 import { isVisible } from "../schema";
 import ParameterField from "./ParameterField";
+import DesignsPanel from "./DesignsPanel";
 import PresetPicker from "./PresetPicker";
 
 function Settings({ generator, params }: { generator: GeneratorInfo | null; params: Parameters }) {
@@ -79,12 +81,13 @@ type Props = {
   generator: GeneratorInfo | null;
   params: Parameters;
   presets: PresetsState;
+  designs: Designs;
   onRetryPresets: () => void;
   checks: ChecksState;
   exporter: Exporter;
 };
 
-export default function ParameterPanel({ generator, params, presets, onRetryPresets, checks, exporter }: Props) {
+export default function ParameterPanel({ generator, params, presets, designs, onRetryPresets, checks, exporter }: Props) {
   const ready = generator !== null && params.state.status === "ready";
   const blockedByErrors = checks.report !== null && !checks.report.ok;
   const { busy } = exporter;
@@ -93,6 +96,13 @@ export default function ParameterPanel({ generator, params, presets, onRetryPres
       <h2 id="parameters-title" className="panel__title">
         Parameters
       </h2>
+      <DesignsPanel
+        generatorId={generator?.id ?? null}
+        designs={designs}
+        fields={params.state.status === "ready" ? params.state.fields : null}
+        values={params.values}
+        onApply={params.apply}
+      />
       <PresetPicker
         generatorId={generator?.id ?? null}
         state={presets}

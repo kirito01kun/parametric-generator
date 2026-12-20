@@ -27,6 +27,7 @@ from parametric_generator.build_volume import (  # noqa: E402
     print_box,
     volume_name_of,
 )
+from parametric_generator import designs as design_store  # noqa: E402
 from parametric_generator.printers import active_printer, all_printers, describe_printer  # noqa: E402
 from parametric_generator.collage import render_collage, summarize_params  # noqa: E402
 from parametric_generator.export import stl_bytes  # noqa: E402
@@ -100,6 +101,41 @@ def preset_image(generator_id: str, name: str):
     if not path.is_file():
         raise HTTPException(status_code=404, detail=f"No picture for '{name}' yet. Run: python cli/main.py gallery {gen.id}")
     return FileResponse(path, media_type="image/png", headers={"Cache-Control": "no-cache"})
+
+
+def _design_call(fn, *args, **kwargs):
+    try:
+        return fn(*args, **kwargs)
+    except design_store.DesignNotFound as err:
+        raise HTTPException(status_code=404, detail=str(err.args[0]))
+    except design_store.DesignError as err:
+        raise HTTPException(status_code=422, detail=str(err))
+
+
+@app.get("/api/generators/{generator_id}/designs")
+def list_saved_designs(generator_id: str):
+    """The person's saved designs for this generator (designs/<id>/*.json), by name."""
+    return _design_call(design_store.list_designs, _generator(generator_id))
+
+
+@app.post("/api/generators/{generator_id}/designs", status_code=201)
+def save_design(generator_id: str, body: dict[str, Any] = Body(...)):
+    """Save the settings under a new name: `{"name": "...", "values": {...}}`. Settings the generator refuses answer 422."""
+    return _design_call(design_store.create_design, _generator(generator_id), body.get("name"), body.get("values"))
+
+
+@app.put("/api/generators/{generator_id}/designs/{design_id}")
+def change_design(generator_id: str, design_id: str, body: dict[str, Any] = Body(...)):
+    """Rename (`name`) and/or replace the settings (`values`) of a saved design."""
+    return _design_call(
+        design_store.update_design, _generator(generator_id), design_id, name=body.get("name"), values=body.get("values")
+    )
+
+
+@app.delete("/api/generators/{generator_id}/designs/{design_id}", status_code=204)
+def remove_design(generator_id: str, design_id: str):
+    _design_call(design_store.delete_design, _generator(generator_id), design_id)
+    return Response(status_code=204)
 
 
 def _explain(err: ValidationError) -> str:

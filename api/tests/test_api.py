@@ -162,3 +162,35 @@ def test_printers_endpoint_lists_profiles_and_the_active_one():
     body = client.get("/api/printers").json()
     assert body["active"] == "generic-180x150x100"
     assert [p["id"] for p in body["printers"]] == ["generic-180x150x100"]
+
+
+# saved designs (M14) ----------------------------------------------------------------------
+
+def _designs(tmp_path, monkeypatch):
+    monkeypatch.setenv("PG_DESIGNS_DIR", str(tmp_path / "designs"))
+    return "/api/generators/vase/designs"
+
+
+def test_designs_start_empty_and_can_be_saved_renamed_replaced_and_deleted(tmp_path, monkeypatch):
+    url = _designs(tmp_path, monkeypatch)
+    assert client.get(url).json() == []
+    made = client.post(url, json={"name": "My vase", "values": {"height_mm": 120, "profile": "amphora"}})
+    assert made.status_code == 201 and made.json()["id"] == "my-vase"
+    assert [x["name"] for x in client.get(url).json()] == ["My vase"]
+    renamed = client.put(f"{url}/my-vase", json={"name": "Renamed"}).json()
+    assert renamed["name"] == "Renamed" and renamed["values"]["height_mm"] == 120
+    replaced = client.put(f"{url}/my-vase", json={"values": {"height_mm": 100}}).json()
+    assert replaced["values"]["height_mm"] == 100
+    assert client.delete(f"{url}/my-vase").status_code == 204
+    assert client.get(url).json() == []
+
+
+def test_design_errors_have_clear_statuses(tmp_path, monkeypatch):
+    url = _designs(tmp_path, monkeypatch)
+    assert client.post(url, json={"name": "", "values": {}}).status_code == 422
+    refused = client.post(url, json={"name": "Too tall", "values": {"height_mm": 99999}})
+    assert refused.status_code == 422 and "height_mm" in refused.json()["detail"]
+    assert client.put(f"{url}/nope", json={"name": "x"}).status_code == 404
+    assert client.delete(f"{url}/nope").status_code == 404
+    assert client.get("/api/generators/nope/designs").status_code == 404
+    assert client.put(f"{url}/nope", json={}).status_code in (404, 422)
