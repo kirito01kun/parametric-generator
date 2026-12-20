@@ -1,6 +1,7 @@
 import { parsePrintBox } from "./bed";
 import { decodeMesh, type Mesh } from "./mesh";
 import { filenameFromDisposition, type Report } from "./report";
+import { parsePresets, type Presets } from "./presets";
 import type { ParamSchema, Values } from "./schema";
 
 export type GeneratorInfo = { id: string; name: string; version: string };
@@ -17,6 +18,17 @@ export async function fetchSchema(generatorId: string, buildVolume?: string): Pr
   const res = await fetch(`/api/generators/${encodeURIComponent(generatorId)}/schema${query}`);
   if (!res.ok) throw new Error(`API answered ${res.status}`);
   return res.json();
+}
+
+export async function fetchPresets(generatorId: string): Promise<Presets> {
+  const res = await fetch(`/api/generators/${encodeURIComponent(generatorId)}/presets`);
+  if (!res.ok) throw new Error(`API answered ${res.status}`);
+  return parsePresets(await res.json());
+}
+
+/** The gallery picture of a preset (404 until `python cli/main.py gallery <id>` has drawn it). */
+export function presetImageUrl(generatorId: string, name: string): string {
+  return `/api/generators/${encodeURIComponent(generatorId)}/presets/${encodeURIComponent(name)}/image`;
 }
 
 /** The API refused the settings (422); the message is written for the person using the form. */

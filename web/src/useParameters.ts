@@ -12,6 +12,8 @@ export type Parameters = {
   state: ParametersState;
   values: Values;
   setValue: (key: string, value: Value) => void;
+  /** Replace all values at once (picking a preset). */
+  apply: (values: Values) => void;
   reset: () => void;
   atDefaults: boolean;
   retry: () => void;
@@ -76,6 +78,8 @@ export function useParameters(generatorId: string | null): Parameters {
     setValues((prev) => ({ ...prev, [key]: value }));
   }, []);
 
+  const apply = useCallback((next: Values) => setValues(next), []);
+
   const reset = useCallback(() => {
     if (state.status === "ready") setValues(defaultValues(state.fields));
   }, [state]);
@@ -83,5 +87,5 @@ export function useParameters(generatorId: string | null): Parameters {
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
   const atDefaults = state.status === "ready" ? isDefault(state.fields, values) : true;
-  return { state, values, setValue, reset, atDefaults, retry };
+  return { state, values, setValue, apply, reset, atDefaults, retry };
 }

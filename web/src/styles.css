@@ -728,3 +728,69 @@ code {
 .curve__input {
   width: 4.5em;
 }
+
+/* Preset picker */
+.presets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.preset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-1);
+  font: inherit;
+  color: var(--ink);
+  text-align: center;
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.preset:hover:not(:disabled) {
+  border-color: var(--pen);
+}
+
+.preset:disabled {
+  cursor: default;
+  color: var(--disabled-ink);
+}
+
+.preset--active {
+  border-color: var(--pen);
+  box-shadow: inset 0 0 0 1px var(--pen);
+}
+
+.preset__picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+  background: var(--bg);
+  border-radius: calc(var(--radius) - 2px);
+}
+
+.preset__picture--none {
+  background: var(--disabled-bg);
+}
+
+.preset__name {
+  font-size: 0.8125rem;
+}
+
+.preset--active .preset__name {
+  font-weight: 600;
+}
+
+.presets__status {
+  margin: var(--space-2) 0 0;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}

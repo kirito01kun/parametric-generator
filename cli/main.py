@@ -5,6 +5,8 @@
     python cli/main.py export vase --set height_mm=150 --set ribs=10 -o out/custom.stl
     python cli/main.py export vase --set build_volume=wide --set base_radius_mm=60 -o out/wide.stl
     python cli/main.py collage vase --preset twisted-tulip -o out/tulip-views.png
+    python cli/main.py gallery vase            # pictures of every preset in gallery/vase/
+    python cli/main.py gallery vase --check    # list pictures that are missing or out of date
 """
 from __future__ import annotations
 
@@ -20,6 +22,7 @@ from parametric_generator import registry  # noqa: E402
 from parametric_generator.build_volume import describe, safe_size, volume_name_of  # noqa: E402
 from parametric_generator.collage import render_collage, summarize_params  # noqa: E402
 from parametric_generator.export import export_stl  # noqa: E402
+from parametric_generator.gallery import gallery_dir, load_presets, render_gallery, stale_presets  # noqa: E402
 from parametric_generator.report import check  # noqa: E402
 from parametric_generator.validate import has_errors, validate  # noqa: E402
 
@@ -30,6 +33,10 @@ def main() -> int:
     sub.add_parser("list", help="list generators")
     ex = sub.add_parser("export", help="build a model and write an STL")
     co = sub.add_parser("collage", help="write a PNG of the model from every direction, with measurements")
+    ga = sub.add_parser("gallery", help="draw a picture of every preset into gallery/<generator>/")
+    ga.add_argument("generator")
+    ga.add_argument("--check", action="store_true", help="only list missing or out-of-date pictures (exit 1 if any)")
+    ga.add_argument("--all", action="store_true", help="redraw every picture, not only the missing or out-of-date ones")
     for cmd in (ex, co):
         cmd.add_argument("generator")
         cmd.add_argument("--preset", help="named preset from the generator's presets.json")
@@ -43,6 +50,16 @@ def main() -> int:
         return 0
 
     gen = registry.get(args.generator)
+    if args.cmd == "gallery":
+        presets, out_dir = load_presets(gen.id), gallery_dir(gen.id)
+        stale = stale_presets(gen, presets, out_dir)
+        if args.check:
+            print("Gallery is up to date." if not stale else "Out of date: " + ", ".join(stale))
+            return 1 if stale else 0
+        todo = None if args.all else stale
+        drawn = render_gallery(gen, presets, out_dir, only=todo)
+        print(f"Drew {len(drawn)} of {len(presets)} pictures in {out_dir}" + (f": {', '.join(drawn)}" if drawn else " (all current)"))
+        return 0
     values: dict = {}
     if args.preset:
         presets = json.loads((registry.GENERATORS_DIR / gen.id / "presets.json").read_text())

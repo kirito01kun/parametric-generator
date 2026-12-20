@@ -1,0 +1,25 @@
+{
+  "generator": "vase",
+  "version": "0.4.0",
+  "presets": {
+    "classic": "503fb35c72fd",
+    "ribbed-cylinder": "eacf459768a1",
+    "twisted-tulip": "f77722b71056",
+    "amphora": "838a455b00a2",
+    "slim-bottle": "474002754bf9",
+    "bud-vase": "58e0a41b4ec2",
+    "hourglass-twist": "b83781eb3105",
+    "tapered-ribbed": "7d87d4a6b076",
+    "fluted-column": "5b352d9a1c7e",
+    "hex-tower": "a69e1938c0bd",
+    "triangle-twist": "b3c8bf014dfb",
+    "octagon-vase": "ba690791460d",
+    "square-flutes": "50576f749b0b",
+    "fluted-urn": "3c3f8cd0a3c1",
+    "ripple-column": "b65132b83cbc",
+    "ripple-bottle": "afb0c48736db",
+    "ripple-twist": "db0356c42b21",
+    "swan-neck": "797272597420",
+    "ogee-urn": "3b648872df8a"
+  }
+}

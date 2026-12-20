@@ -9,6 +9,7 @@ import { useParameters } from "./useParameters";
 import { usePreview } from "./usePreview";
 import { useChecks } from "./useChecks";
 import { useExport } from "./useExport";
+import { usePresets } from "./usePresets";
 
 export default function App() {
   const [theme, toggleTheme] = useTheme();
@@ -25,6 +26,7 @@ export default function App() {
   const preview = usePreview(selected?.id ?? null, params.values, ready);
   const checks = useChecks(selected?.id ?? null, params.values, ready);
   const exporter = useExport(selected?.id ?? null, params.values);
+  const [presets, retryPresets] = usePresets(selected?.id ?? null);
 
   return (
     <div className="app">
@@ -37,7 +39,14 @@ export default function App() {
           onRetry={reload}
         />
         <Viewport generator={selected} preview={preview} />
-        <ParameterPanel generator={selected} params={params} checks={checks} exporter={exporter} />
+        <ParameterPanel
+          generator={selected}
+          params={params}
+          presets={presets}
+          onRetryPresets={retryPresets}
+          checks={checks}
+          exporter={exporter}
+        />
       </main>
     </div>
   );

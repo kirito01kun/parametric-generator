@@ -412,6 +412,20 @@ def render_collage(
     return out.getvalue()
 
 
+THUMB_W, THUMB_H = 320, 400
+THUMB_PAD = 26
+
+
+def render_thumbnail(mesh: trimesh.Trimesh, width: int = THUMB_W, height: int = THUMB_H) -> bytes:
+    """PNG bytes: the model in the isometric view on a plain card, no text (the preset picker and the gallery)."""
+    canvas = _Canvas(width, height, CELL)
+    area = (THUMB_PAD, THUMB_PAD, width - THUMB_PAD, height - THUMB_PAD)
+    _draw_model(canvas, mesh, ISO, _fit(_extent(mesh, ISO), area))
+    out = io.BytesIO()
+    canvas.result().save(out, format="PNG", optimize=True)
+    return out.getvalue()
+
+
 def summarize_params(values: dict, skip: tuple[str, ...] = ("segments", "rings")) -> str:
     """'profile=bulb height_mm=80 ...' for the subtitle of the collage."""
     parts = []

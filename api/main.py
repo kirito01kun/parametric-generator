@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "core"), str(ROOT)]
 
 from fastapi import Body, FastAPI, HTTPException, Response  # noqa: E402
+from fastapi.responses import FileResponse  # noqa: E402
 from pydantic import ValidationError  # noqa: E402
 
 from api.preview import COLLAGE_CAPS, PREVIEW_CAPS, encode_mesh, preview_params  # noqa: E402
@@ -28,6 +29,7 @@ from parametric_generator.build_volume import (  # noqa: E402
 )
 from parametric_generator.collage import render_collage, summarize_params  # noqa: E402
 from parametric_generator.export import stl_bytes  # noqa: E402
+from parametric_generator.gallery import gallery_dir, load_presets  # noqa: E402
 from parametric_generator.report import check  # noqa: E402
 
 # The live checks panel measures fewer wall points than the export gate, to answer quickly.
@@ -71,6 +73,18 @@ def generator_presets(generator_id: str):
     gen = _generator(generator_id)
     path = registry.GENERATORS_DIR / gen.id / "presets.json"
     return json.loads(path.read_text()) if path.is_file() else {}
+
+
+@app.get("/api/generators/{generator_id}/presets/{name}/image")
+def preset_image(generator_id: str, name: str):
+    """The gallery picture of a preset (a small PNG), 404 when the preset or its picture does not exist."""
+    gen = _generator(generator_id)
+    if name not in load_presets(gen.id):  # only names from presets.json: nothing else can be asked for
+        raise HTTPException(status_code=404, detail=f"Unknown preset '{name}'.")
+    path = gallery_dir(gen.id) / f"{name}.png"
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail=f"No picture for '{name}' yet. Run: python cli/main.py gallery {gen.id}")
+    return FileResponse(path, media_type="image/png", headers={"Cache-Control": "no-cache"})
 
 
 def _explain(err: ValidationError) -> str:

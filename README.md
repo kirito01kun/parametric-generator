@@ -85,7 +85,7 @@ parametric-generator/
 │  ├─ architecture.md
 │  ├─ adding-a-generator.md
 │  └─ printing-guidelines.md
-└─ gallery/                   # Reference renders/STLs used by reviewers
+└─ gallery/                   # One small picture per preset (gallery/<generator>/), made by `cli/main.py gallery`
 ```
 
 ---
@@ -237,7 +237,8 @@ All paths are under `/api` (the UI dev server forwards `/api` to the API on port
 |---|---|
 | `GET /generators` | List generators (id, name, version) |
 | `GET /generators/{id}/schema` | JSON Schema of parameters |
-| `GET /generators/{id}/presets` | Named presets |
+| `GET /generators/{id}/presets` | Named presets (only the values each one changes; the rest is the defaults) |
+| `GET /generators/{id}/presets/{name}/image` | The gallery picture of a preset (PNG; 404 until `python cli/main.py gallery <id>` has drawn it) |
 | `POST /generators/{id}/preview` | Params → lightweight mesh (low-res, for live preview) |
 | `POST /generators/{id}/check` | Params → printability report (issues + measurements), the quick version made at preview resolution |
 | `POST /generators/{id}/export/stl` | Params → the STL file, built at full resolution. Runs the full check first and answers `422` ("Export blocked: ...") when it finds an error |
@@ -357,7 +358,7 @@ Each milestone is small, shippable, and reviewable on its own.
 | **M6** ✅ | 3D preview | Live mesh in viewport, orbit controls, grid, scale indicator |
 | **M7** ✅ | Export + validation panel | Download STL (refused on errors), checks panel with errors, warnings and measurements, views image (collage) with dimensions |
 | **M8** ✅ | Vase modulations | Twist, ribs, waves (ripples), fluting, polygonal cross-sections with rounded corners; vase v0.3.0 with eight new presets |
-| **M9** | Presets + gallery | Preset picker, sellable preset pack, rendered previews |
+| **M9** ✅ | Presets + gallery | Preset picker with pictures in the app, gallery pictures of every preset (`python cli/main.py gallery <id>`), a test that fails when a picture is out of date. The preset pack still needs test prints (physical) |
 | **M10** ✅ | Profile curve editor | Drag control points to shape the vase; `custom` profile (vase v0.4.0), `show_when` for fields that only apply to some choices |
 | **M11** | Second generator | Proves the plugin model (e.g. ornament or lamp shade) |
 | **M12** | Selling toolkit | Batch export of size variants, listing images, license template |
@@ -391,8 +392,8 @@ Each milestone is small, shippable, and reviewable on its own.
 
 ## 14. Getting started
 
-Current state: **M0, M1, M3, M4, M5, M6, M7, M8 and M10 are done** (scaffold, core contract and validation, empty UI shell, generator list from the API, settings form, live 3D preview, checks panel and export, profile curve editor) and **M2 is done** (vase generator with six profiles, polygon cross-sections, ribs, flutes, ripples, a custom profile curve and nineteen presets, CLI, tests; test prints still pending).
-The UI lists generators, builds the settings form from the schema, and shows a live 3D preview that updates as you change the settings (orbit with the mouse, 10 mm grid, print bed outline, model size). The Checks section shows errors, warnings and measurements, **Export STL** downloads the file, and **Download views (PNG)** saves an image of the model from every direction with its measurements.
+Current state: **M0, M1, M3, M4, M5, M6, M7, M8, M9 and M10 are done** (scaffold, core contract and validation, empty UI shell, generator list from the API, settings form, live 3D preview, checks panel and export, preset picker and gallery, profile curve editor) and **M2 is done** (vase generator with six profiles, polygon cross-sections, ribs, flutes, ripples, a custom profile curve and nineteen presets, CLI, tests; test prints still pending).
+The UI lists generators, offers each generator's presets as a picture grid (one click fills the form), builds the settings form from the schema, and shows a live 3D preview that updates as you change the settings (orbit with the mouse, 10 mm grid, print bed outline, model size). The Checks section shows errors, warnings and measurements, **Export STL** downloads the file, and **Download views (PNG)** saves an image of the model from every direction with its measurements.
 
 ```bash
 cd web
@@ -429,4 +430,4 @@ The sidebar lists the generators the API finds in `generators/`. API docs: http:
 
 ## 15. Next step
 
-Test-print the vase presets (M2 definition of done), and look at their views images and checks. Then **M9** (preset picker and gallery), which is also the way to see the new presets in the app, or **M11** (a second generator).
+Test-print the vase presets (M2 definition of done), and look at their views images and checks. Then **M11** (a second generator, which proves the plugin model and puts the picker, the curve editor and the build volumes to work on a different shape) or **M12** (selling toolkit: size variants, listing images, license).

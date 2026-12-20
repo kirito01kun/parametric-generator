@@ -42,6 +42,25 @@ def test_preview_builds_a_custom_profile():
     assert res.status_code == 422
 
 
+def test_preset_picture_is_a_png():
+    res = client.get("/api/generators/vase/presets/twisted-tulip/image")
+    assert res.status_code == 200
+    assert res.headers["content-type"] == "image/png"
+    assert res.content[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_every_preset_has_a_picture_the_api_can_serve():
+    for name in client.get("/api/generators/vase/presets").json():
+        assert client.get(f"/api/generators/vase/presets/{name}/image").status_code == 200, name
+
+
+def test_picture_of_an_unknown_preset_is_404_and_cannot_reach_other_files():
+    assert client.get("/api/generators/vase/presets/nope/image").status_code == 404
+    assert client.get("/api/generators/vase/presets/..%2Fmanifest/image").status_code == 404
+    assert client.get("/api/generators/vase/presets/manifest/image").status_code == 404
+    assert client.get("/api/generators/nope/presets/classic/image").status_code == 404
+
+
 def test_schema_offers_both_build_volumes_and_defaults_to_tall():
     prop = client.get("/api/generators/vase/schema").json()["properties"]["build_volume"]
     assert prop["enum"] == ["tall", "wide"] and prop["default"] == "tall"

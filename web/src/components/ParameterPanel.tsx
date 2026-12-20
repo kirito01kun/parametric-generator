@@ -2,26 +2,11 @@ import type { GeneratorInfo } from "../api";
 import type { Parameters } from "../useParameters";
 import type { ChecksState } from "../useChecks";
 import type { Exporter } from "../useExport";
+import type { PresetsState } from "../usePresets";
 import ChecksPanel from "./ChecksPanel";
 import { isVisible } from "../schema";
 import ParameterField from "./ParameterField";
-
-type SectionProps = { title: string; lead: string; body: string };
-
-function Section({ title, lead, body }: SectionProps) {
-  const id = `section-${title.toLowerCase()}`;
-  return (
-    <section className="section" aria-labelledby={id}>
-      <h3 id={id} className="section__title">
-        {title}
-      </h3>
-      <div className="empty">
-        <p className="empty__lead">{lead}</p>
-        <p className="empty__body">{body}</p>
-      </div>
-    </section>
-  );
-}
+import PresetPicker from "./PresetPicker";
 
 function Settings({ generator, params }: { generator: GeneratorInfo | null; params: Parameters }) {
   const { state, values, setValue, reset, atDefaults, retry } = params;
@@ -90,9 +75,16 @@ function Settings({ generator, params }: { generator: GeneratorInfo | null; para
   );
 }
 
-type Props = { generator: GeneratorInfo | null; params: Parameters; checks: ChecksState; exporter: Exporter };
+type Props = {
+  generator: GeneratorInfo | null;
+  params: Parameters;
+  presets: PresetsState;
+  onRetryPresets: () => void;
+  checks: ChecksState;
+  exporter: Exporter;
+};
 
-export default function ParameterPanel({ generator, params, checks, exporter }: Props) {
+export default function ParameterPanel({ generator, params, presets, onRetryPresets, checks, exporter }: Props) {
   const ready = generator !== null && params.state.status === "ready";
   const blockedByErrors = checks.report !== null && !checks.report.ok;
   const { busy } = exporter;
@@ -101,12 +93,15 @@ export default function ParameterPanel({ generator, params, checks, exporter }: 
       <h2 id="parameters-title" className="panel__title">
         Parameters
       </h2>
-      <Settings generator={generator} params={params} />
-      <Section
-        title="Presets"
-        lead="No presets yet"
-        body="Saved parameter sets for a generator are listed here."
+      <PresetPicker
+        generatorId={generator?.id ?? null}
+        state={presets}
+        fields={params.state.status === "ready" ? params.state.fields : null}
+        values={params.values}
+        onApply={params.apply}
+        onRetry={onRetryPresets}
       />
+      <Settings generator={generator} params={params} />
       <ChecksPanel state={checks} hasGenerator={generator !== null} />
       <div className="panel__footer">
         <button

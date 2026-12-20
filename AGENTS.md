@@ -9,18 +9,20 @@ decoration type is a *generator* plugin. The web UI is built from each generator
 parameter schema, so adding a generator never needs UI code.
 
 ## Current state
-M0 (scaffold), M5 (schema-driven settings form), M1 (core contract and validation), M3 (empty UI shell), M6 (live 3D preview) and M7 (checks panel and export), M8 (vase modulations: polygon cross-sections, flutes, ripples) and M10 (profile curve editor) are done. M2 (vase v0.2 with six profiles and nine presets) is done:
+M0 (scaffold), M5 (schema-driven settings form), M1 (core contract and validation), M3 (empty UI shell), M6 (live 3D preview) and M7 (checks panel and export), M8 (vase modulations: polygon cross-sections, flutes, ripples) and M10 (profile curve editor) and M9 (preset picker and gallery) are done. M2 (vase v0.2 with six profiles and nine presets) is done:
 `core/parametric_generator/` (contract, registry, validate, export), `generators/vase/`,
 `cli/main.py` and tests. `validate()` checks watertightness, degenerate faces, bed contact, wall thickness and overhangs
 (see README section 5); the wall and overhang limits can be set per call. `api/main.py` (FastAPI) lists generators, schemas and presets, and the UI sidebar shows them (M4).
-`GET /api/generators/{id}/schema?build_volume=` caps the size limits for a print box variant. `POST /api/generators/{id}/preview` returns a low-resolution binary mesh (`api/preview.py`) that the viewport draws with three.js. `POST /api/generators/{id}/check` returns the printability report (quick version, preview resolution), `.../export/stl` returns the STL after the full check (422 if it finds an error) and `.../export/collage` returns the views image (see `docs/decisions/0002-export-checks-and-views-image.md`). `core/parametric_generator/report.py` (`check()`) and `collage.py` do the work; the UI side is `web/src/useChecks.ts`, `useExport.ts` and `components/ChecksPanel.tsx`.
+`GET /api/generators/{id}/schema?build_volume=` caps the size limits for a print box variant. `POST /api/generators/{id}/preview` returns a low-resolution binary mesh (`api/preview.py`) that the viewport draws with three.js. `POST /api/generators/{id}/check` returns the printability report (quick version, preview resolution), `.../export/stl` returns the STL after the full check (422 if it finds an error) and `.../export/collage` returns the views image (see `docs/decisions/0002-export-checks-and-views-image.md`). `GET /api/generators/{id}/presets/{name}/image` serves the gallery picture of a preset (`gallery/<id>/<name>.png`, drawn by `python cli/main.py gallery <id>`, see `docs/decisions/0005-presets-and-gallery.md`). `core/parametric_generator/report.py` (`check()`), `collage.py` and `gallery.py` do the work; the UI side is `web/src/useChecks.ts`, `useExport.ts` and `components/ChecksPanel.tsx`.
 Work follows the roadmap in README section 11, one milestone per pull request.
 
 ## Commands
 - `make api-dev` — run the API on http://localhost:8000 (start it before `make web-dev`)
 - `make py-setup` — install Python dependencies (`pip install -r requirements.txt`)
 - `make test` — run all Python tests (pytest)
+- `make gallery` — draw the missing or out-of-date preset pictures (`GENERATOR=vase` by default)
 - `python cli/main.py collage vase --preset twisted-tulip -o out/tulip-views.png` — the views image
+- `python cli/main.py gallery vase` — draw the missing or out-of-date preset pictures in `gallery/vase/` (`--check` only lists them, `--all` redraws all)
 - `python cli/main.py list` / `python cli/main.py export vase --preset twisted-tulip -o out/tulip.stl`
 - `make web-setup` — install web dependencies
 - `make web-dev` — run the UI on http://localhost:5173
@@ -32,7 +34,7 @@ Work follows the roadmap in README section 11, one milestone per pull request.
 
 ## Adding a generator
 Create `generators/<id>/` with `__init__.py`, `generator.py` (exposes `GENERATOR`, a subclass of
-`Generator` with a Pydantic `Params` model), `presets.json` and `tests/`. Copy the pattern from
+`Generator` with a Pydantic `Params` model), `presets.json` and `tests/`, then run `python cli/main.py gallery <id>` for the preset pictures. Copy the pattern from
 `generators/vase/`. The registry and CLI find it automatically.
 
 ## Rules
@@ -46,11 +48,12 @@ Create `generators/<id>/` with `__init__.py`, `generator.py` (exposes `GENERATOR
 
 ## A pull request must include
 - Code, tests, and a short note on what changed
-- For generators: a preset file, a README entry and a gallery render
+- For generators: a preset file, a README entry and the gallery pictures (`python cli/main.py gallery <id>`; `core/tests/test_gallery.py` fails while any is missing or out of date). Change a preset or bump the generator's version, then redraw
 - A passing build (`make web-build` for UI changes)
 
 ## UI conventions
 - The settings form is built only from the generator's JSON Schema (`web/src/schema.ts`). Supported: number/integer (with `minimum` and `maximum`), string `enum`, boolean, and the profile curve (an array of `[height, radius]` points with `json_schema_extra={"widget": "profile_curve", ...}`, see `docs/decisions/0004-profile-curve-editor.md`); every property needs a `default` and a `description`. `json_schema_extra={"show_when": {"profile": ["custom"]}}` shows a field only while another field has one of those values. `api/tests/test_schema_form.py` checks this for every generator, so a new generator never needs UI code.
+- Presets are `generators/<id>/presets.json`: name -> only the values it changes. Picking one in the UI sets the defaults plus those values (`web/src/presets.ts`); a preset is shown as active while the form equals it.
 - Components live in `web/src/components/`, one per file. The curve editor (`CurveEditor.tsx`) uses the same curve math as the generator: `web/src/curve.ts` is a port of `core/parametric_generator/curves.py`, and both tests check the same golden values. Change one, change the other.
 - The 3D viewport (`components/ModelScene.tsx`) is loaded on demand. three.js cannot read CSS variables, so its colors come from `useSceneColors.ts`, which copies the theme tokens. The build volume is in `web/src/bed.ts`.
 - Colors, spacing and type come from CSS variables in `web/src/styles.css`. Do not hard-code colors.
