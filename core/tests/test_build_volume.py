@@ -29,7 +29,7 @@ def test_safe_size_leaves_5_mm_on_every_side():
 
 def test_the_envelope_is_the_loosest_limit_over_all_variants():
     assert ENVELOPE_HEIGHT_MM == 170.0
-    assert ENVELOPE_XY_MM == 140.0
+    assert ENVELOPE_XY_MM == 170.0  # the 'full' variant: 180 x 180 minus the margins
 
 
 def test_unknown_variant_is_named_in_the_error():

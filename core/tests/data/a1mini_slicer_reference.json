@@ -1,0 +1,1083 @@
+{
+ "_about": "Real slices used to fit and to check the 'bambu-a1-mini' print estimate (docs/decisions/0012). Sliced with OrcaSlicer 2.5.4 using Bambu Studio's own profiles: machine 'Bambu Lab A1 mini 0.4 nozzle', process '0.20mm Standard @BBL A1M', filament 'Bambu PLA Basic @BBL A1M', STL exported at full resolution, one object on the plate, no supports. time_s is the slicer's total estimated time, weight_g its filament weight. 'vase' entries hold the vase settings used at the time, so editing presets.json never changes this data.",
+ "samples": [
+  {
+   "name": "classic",
+   "time_s": 3262.5,
+   "weight_g": 43.44,
+   "volume_mm3": 34475.3,
+   "layers": 400,
+   "vase": {
+    "build_volume": "tall",
+    "profile": "bulb",
+    "profile_points": [
+     [
+      0.0,
+      35.0
+     ],
+     [
+      0.25,
+      41.5
+     ],
+     [
+      0.5,
+      40.5
+     ],
+     [
+      0.75,
+      32.5
+     ],
+     [
+      1.0,
+      22.0
+     ]
+    ],
+    "height_mm": 80.0,
+    "base_radius_mm": 35.0,
+    "neck_radius_mm": 22.0,
+    "cross_section": "round",
+    "corner_radius_mm": 3.0,
+    "bulge_mm": 12.0,
+    "wall_mm": 1.6,
+    "floor_mm": 3.0,
+    "ribs": 0,
+    "rib_depth_mm": 2.0,
+    "twist_deg": 0.0,
+    "flutes": 0,
+    "flute_depth_mm": 2.0,
+    "wave_amplitude_mm": 0.0,
+    "wave_count": 6,
+    "wave_phase_deg": 0.0,
+    "segments": 96,
+    "rings": 80
+   }
+  },
+  {
+   "name": "ribbed-cylinder",
+   "time_s": 7061.5,
+   "weight_g": 38.05,
+   "volume_mm3": 30197.1,
+   "layers": 425,
+   "vase": {
+    "build_volume": "tall",
+    "profile": "cylinder",
+    "profile_points": [
+     [
+      0.0,
+      35.0
+     ],
+     [
+      0.25,
+      41.5
+     ],
+     [
+      0.5,
+      40.5
+     ],
+     [
+      0.75,
+      32.5
+     ],
+     [
+      1.0,
+      22.0
+     ]
+    ],
+    "height_mm": 85.0,
+    "base_radius_mm": 30.0,
+    "neck_radius_mm": 22.0,
+    "cross_section": "round",
+    "corner_radius_mm": 3.0,
+    "bulge_mm": 12.0,
+    "wall_mm": 1.6,
+    "floor_mm": 3.0,
+    "ribs": 12,
+    "rib_depth_mm": 2.5,
+    "twist_deg": 0.0,
+    "flutes": 0,
+    "flute_depth_mm": 2.0,
+    "wave_amplitude_mm": 0.0,
+    "wave_count": 6,
+    "wave_phase_deg": 0.0,
+    "segments": 96,
+    "rings": 80
+   }
+  },
+  {
+   "name": "twisted-tulip",
+   "time_s": 7044.8,
+   "weight_g": 47.0,
+   "volume_mm3": 37298.9,
+   "layers": 450,
+   "vase": {
+    "build_volume": "tall",
+    "profile": "bulb",
+    "profile_points": [
+     [
+      0.0,
+      35.0
+     ],
+     [
+      0.25,
+      41.5
+     ],
+     [
+      0.5,
+      40.5
+     ],
+     [
+      0.75,
+      32.5
+     ],
+     [
+      1.0,
+      22.0
+     ]
+    ],
+    "height_mm": 90.0,
+    "base_radius_mm": 28.0,
+    "neck_radius_mm": 26.0,
+    "cross_section": "round",
+    "corner_radius_mm": 3.0,
+    "bulge_mm": 14.0,
+    "wall_mm": 1.6,
+    "floor_mm": 3.0,
+    "ribs": 8,
+    "rib_depth_mm": 4.0,
+    "twist_deg": 120.0,
+    "flutes": 0,
+    "flute_depth_mm": 2.0,
+    "wave_amplitude_mm": 0.0,
+    "wave_count": 6,
+    "wave_phase_deg": 0.0,
+    "segments": 96,
+    "rings": 80
+   }
+  },
+  {
+   "name": "amphora",
+   "time_s": 3411.4,
+   "weight_g": 37.05,
+   "volume_mm3": 29404.2,
+   "layers": 450,
+   "vase": {
+    "build_volume": "tall",
+    "profile": "amphora",
+    "profile_points": [
+     [
+      0.0,
+      35.0
+     ],
+     [
+      0.25,
+      41.5
+     ],
+     [
+      0.5,
+      40.5
+     ],
+     [
+      0.75,
+      32.5
+     ],
+     [
+      1.0,
+      22.0
+     ]
+    ],
+    "height_mm": 90.0,
+    "base_radius_mm": 28.0,
+    "neck_radius_mm": 18.0,
+    "cross_section": "round",
+    "corner_radius_mm": 3.0,
+    "bulge_mm": 10.0,
+    "wall_mm": 1.6,
+    "floor_mm": 3.0,
+    "ribs": 0,
+    "rib_depth_mm": 2.0,
+    "twist_deg": 0.0,
+    "flutes": 0,
+    "flute_depth_mm": 2.0,
+    "wave_amplitude_mm": 0.0,
+    "wave_count": 6,
+    "wave_phase_deg": 0.0,
+    "segments": 96,
+    "rings": 80
+   }
+  },
+  {
+   "name": "slim-bottle",
+   "time_s": 3254.0,
+   "weight_g": 24.97,
+   "volume_mm3": 19819.5,
+   "layers": 450,
+   "vase": {
+    "build_volume": "tall",
+    "profile": "bottle",
+    "profile_points": [
+     [
+      0.0,
+      35.0
+     ],
+     [
+      0.25,
+      41.5
+     ],
+     [
+      0.5,
+      40.5
+     ],
+     [
+      0.75,
+      32.5
+     ],
+     [
+      1.0,
+      22.0
+     ]
+    ],
+    "height_mm": 90.0,
+    "base_radius_mm": 24.0,
+    "neck_radius_mm": 11.0,
+    "cross_section": "round",
+    "corner_radius_mm": 3.0,
+    "bulge_mm": 12.0,
+    "wall_mm": 1.6,
+    "floor_mm": 3.0,
+    "ribs": 0,
+    "rib_depth_mm": 2.0,
+    "twist_deg": 0.0,
+    "flutes": 0,
+    "flute_depth_mm": 2.0,
+    "wave_amplitude_mm": 0.0,
+    "wave_count": 6,
+    "wave_phase_deg": 0.0,
+    "segments": 96,
+    "rings": 80
+   }
+  },
+  {
+   "name": "bud-vase",
+   "time_s": 2649.6,
+   "weight_g": 17.89,
+   "volume_mm3": 14198.2,
+   "layers": 350,
+   "vase": {
+    "build_volume": "tall",
+    "profile": "bottle",
+    "profile_points": [
+     [
+      0.0,
+      35.0
+     ],
+     [
+      0.25,
+      41.5
+     ],
+     [
+      0.5,
+      40.5
+     ],
+     [
+      0.75,
+      32.5
+     ],
+     [
+      1.0,
+      22.0
+     ]
+    ],
+    "height_mm": 70.0,
+    "base_radius_mm": 26.0,
+    "neck_radius_mm": 12.0,
+    "cross_section": "round",
+    "corner_radius_mm": 3.0,
+    "bulge_mm": 12.0,
+    "wall_mm": 1.2,
+    "floor_mm": 3.0,
+    "ribs": 0,
+    "rib_depth_mm": 2.0,
+    "twist_deg": 0.0,
+    "flutes": 0,
+    "flute_depth_mm": 2.0,
+    "wave_amplitude_mm": 0.0,
+    "wave_count": 6,
+    "wave_phase_deg": 0.0,
+    "segments": 96,
+    "rings": 80
+   }
+  },
+  {
+   "name": "hourglass-twist",
+   "time_s": 6515.9,
+   "weight_g": 39.92,
+   "volume_mm3": 31682.7,
+   "layers": 450,
+   "vase": {
+    "build_volume": "tall",
+    "profile": "hourglass",
+    "profile_points": [
+     [
+      0.0,
+      35.0
+     ],
+     [
+      0.25,
+      41.5
+     ],
+     [
+      0.5,
+      40.5
+     ],
+     [
+      0.75,
+      32.5
+     ],
+     [
+      1.0,
+      22.0
+     ]
+    ],
+    "height_mm": 90.0,
+    "base_radius_mm": 38.0,
+    "neck_radius_mm": 34.0,
+    "cross_section": "round",
+    "corner_radius_mm": 3.0,
+    "bulge_mm": 16.0,
+    "wall_mm": 1.6,
+    "floor_mm": 3.0,
+    "ribs": 10,
+    "rib_depth_mm": 3.0,
+    "twist_deg": -90.0,
+    "flutes": 0,
+    "flute_depth_mm": 2.0,
+    "wave_amplitude_mm": 0.0,
+    "wave_count": 6,
+    "wave_phase_deg": 0.0,
+    "segments": 96,
+    "rings": 80
+   }
+  },
+  {
+   "name": "tapered-ribbed",
+   "time_s": 8712.9,
+   "weight_g": 38.81,
+   "volume_mm3": 30801.5,
+   "layers": 425,
+   "vase": {
+    "build_volume": "tall",
+    "profile": "tapered",
+    "profile_points": [
+     [
+      0.0,
+      35.0
+     ],
+     [
+      0.25,
+      41.5
+     ],
+     [
+      0.5,
+      40.5
+     ],
+     [
+      0.75,
+      32.5
+     ],
+     [
+      1.0,
+      22.0
+     ]
+    ],
+    "height_mm": 85.0,
+    "base_radius_mm": 24.0,
+    "neck_radius_mm": 42.0,
+    "cross_section": "round",
+    "corner_radius_mm": 3.0,
+    "bulge_mm": 12.0,
+    "wall_mm": 1.6,
+    "floor_mm": 3.0,
+    "ribs": 16,
+    "rib_depth_mm": 2.0,
+    "twist_deg": 60.0,
+    "flutes": 0,
+    "flute_depth_mm": 2.0,
+    "wave_amplitude_mm": 0.0,
+    "wave_count": 6,
+    "wave_phase_deg": 0.0,
+    "segments": 96,
+    "rings": 80
+   }
+  },
+  {
+   "name": "fluted-column",
+   "time_s": 14315.7,
+   "weight_g": 39.57,
+   "volume_mm3": 31408.0,
+   "layers": 450,
+   "vase": {
+    "build_volume": "tall",
+    "profile": "cylinder",
+    "profile_points": [
+     [
+      0.0,
+      35.0
+     ],
+     [
+      0.25,
+      41.5
+     ],
+     [
+      0.5,
+      40.5
+     ],
+     [
+      0.75,
+      32.5
+     ],
+     [
+      1.0,
+      22.0
+     ]
+    ],
+    "height_mm": 90.0,
+    "base_radius_mm": 28.0,
+    "neck_radius_mm": 22.0,
+    "cross_section": "round",
+    "corner_radius_mm": 3.0,
+    "bulge_mm": 12.0,
+    "wall_mm": 1.6,
+    "floor_mm": 3.0,
+    "ribs": 20,
+    "rib_depth_mm": 3.0,
+    "twist_deg": 0.0,
+    "flutes": 0,
+    "flute_depth_mm": 2.0,
+    "wave_amplitude_mm": 0.0,
+    "wave_count": 6,
+    "wave_phase_deg": 0.0,
+    "segments": 96,
+    "rings": 80
+   }
+  },
+  {
+   "name": "hex-tower",
+   "time_s": 4554.7,
+   "weight_g": 34.63,
+   "volume_mm3": 27480.5,
+   "layers": 450,
+   "vase": {
+    "build_volume": "tall",
+    "profile": "cylinder",
+    "profile_points": [
+     [
+      0.0,
+      35.0
+     ],
+     [
+      0.25,
+      41.5
+     ],
+     [
+      0.5,
+      40.5
+     ],
+     [
+      0.75,
+      32.5
+     ],
+     [
+      1.0,
+      22.0
+     ]
+    ],
+    "height_mm": 90.0,
+    "base_radius_mm": 30.0,
+    "neck_radius_mm": 22.0,
+    "cross_section": "6 sides",
+    "corner_radius_mm": 3.0,
+    "bulge_mm": 12.0,
+    "wall_mm": 1.6,
+    "floor_mm": 3.0,
+    "ribs": 0,
+    "rib_depth_mm": 2.0,
+    "twist_deg": 60.0,
+    "flutes": 0,
+    "flute_depth_mm": 2.0,
+    "wave_amplitude_mm": 0.0,
+    "wave_count": 6,
+    "wave_phase_deg": 0.0,
+    "segments": 96,
+    "rings": 80
+   }
+  },
+  {
+   "name": "triangle-twist",
+   "time_s": 4194.0,
+   "weight_g": 22.45,
+   "volume_mm3": 17819.0,
+   "layers": 450,
+   "vase": {
+    "build_volume": "tall",
+    "profile": "tapered",
+    "profile_points": [
+     [
+      0.0,
+      35.0
+     ],
+     [
+      0.25,
+      41.5
+     ],
+     [
+      0.5,
+      40.5
+     ],
+     [
+      0.75,
+      32.5
+     ],
+     [
+      1.0,
+      22.0
+     ]
+    ],
+    "height_mm": 90.0,
+    "base_radius_mm": 32.0,
+    "neck_radius_mm": 24.0,
+    "cross_section": "3 sides",
+    "corner_radius_mm": 6.0,
+    "bulge_mm": 12.0,
+    "wall_mm": 1.6,
+    "floor_mm": 3.0,
+    "ribs": 0,
+    "rib_depth_mm": 2.0,
+    "twist_deg": 120.0,
+    "flutes": 0,
+    "flute_depth_mm": 2.0,
+    "wave_amplitude_mm": 0.0,
+    "wave_count": 6,
+    "wave_phase_deg": 0.0,
+    "segments": 96,
+    "rings": 80
+   }
+  },
+  {
+   "name": "octagon-vase",
+   "time_s": 3376.6,
+   "weight_g": 35.33,
+   "volume_mm3": 28039.3,
+   "layers": 425,
+   "vase": {
+    "build_volume": "tall",
+    "profile": "bulb",
+    "profile_points": [
+     [
+      0.0,
+      35.0
+     ],
+     [
+      0.25,
+      41.5
+     ],
+     [
+      0.5,
+      40.5
+     ],
+     [
+      0.75,
+      32.5
+     ],
+     [
+      1.0,
+      22.0
+     ]
+    ],
+    "height_mm": 85.0,
+    "base_radius_mm": 30.0,
+    "neck_radius_mm": 24.0,
+    "cross_section": "8 sides",
+    "corner_radius_mm": 4.0,
+    "bulge_mm": 6.0,
+    "wall_mm": 1.6,
+    "floor_mm": 3.0,
+    "ribs": 0,
+    "rib_depth_mm": 2.0,
+    "twist_deg": 0.0,
+    "flutes": 0,
+    "flute_depth_mm": 2.0,
+    "wave_amplitude_mm": 0.0,
+    "wave_count": 6,
+    "wave_phase_deg": 0.0,
+    "segments": 96,
+    "rings": 80
+   }
+  },
+  {
+   "name": "square-flutes",
+   "time_s": 5544.5,
+   "weight_g": 28.18,
+   "volume_mm3": 22361.5,
+   "layers": 400,
+   "vase": {
+    "build_volume": "tall",
+    "profile": "cylinder",
+    "profile_points": [
+     [
+      0.0,
+      35.0
+     ],
+     [
+      0.25,
+      41.5
+     ],
+     [
+      0.5,
+      40.5
+     ],
+     [
+      0.75,
+      32.5
+     ],
+     [
+      1.0,
+      22.0
+     ]
+    ],
+    "height_mm": 80.0,
+    "base_radius_mm": 32.0,
+    "neck_radius_mm": 22.0,
+    "cross_section": "4 sides",
+    "corner_radius_mm": 8.0,
+    "bulge_mm": 12.0,
+    "wall_mm": 1.6,
+    "floor_mm": 3.0,
+    "ribs": 0,
+    "rib_depth_mm": 2.0,
+    "twist_deg": 45.0,
+    "flutes": 8,
+    "flute_depth_mm": 1.5,
+    "wave_amplitude_mm": 0.0,
+    "wave_count": 6,
+    "wave_phase_deg": 0.0,
+    "segments": 96,
+    "rings": 80
+   }
+  },
+  {
+   "name": "fluted-urn",
+   "time_s": 8955.0,
+   "weight_g": 36.57,
+   "volume_mm3": 29022.6,
+   "layers": 450,
+   "vase": {
+    "build_volume": "tall",
+    "profile": "amphora",
+    "profile_points": [
+     [
+      0.0,
+      35.0
+     ],
+     [
+      0.25,
+      41.5
+     ],
+     [
+      0.5,
+      40.5
+     ],
+     [
+      0.75,
+      32.5
+     ],
+     [
+      1.0,
+      22.0
+     ]
+    ],
+    "height_mm": 90.0,
+    "base_radius_mm": 28.0,
+    "neck_radius_mm": 20.0,
+    "cross_section": "round",
+    "corner_radius_mm": 3.0,
+    "bulge_mm": 8.0,
+    "wall_mm": 1.6,
+    "floor_mm": 3.0,
+    "ribs": 0,
+    "rib_depth_mm": 2.0,
+    "twist_deg": 0.0,
+    "flutes": 12,
+    "flute_depth_mm": 2.0,
+    "wave_amplitude_mm": 0.0,
+    "wave_count": 6,
+    "wave_phase_deg": 0.0,
+    "segments": 96,
+    "rings": 80
+   }
+  },
+  {
+   "name": "ripple-column",
+   "time_s": 3270.7,
+   "weight_g": 35.05,
+   "volume_mm3": 27819.9,
+   "layers": 450,
+   "vase": {
+    "build_volume": "tall",
+    "profile": "cylinder",
+    "profile_points": [
+     [
+      0.0,
+      35.0
+     ],
+     [
+      0.25,
+      41.5
+     ],
+     [
+      0.5,
+      40.5
+     ],
+     [
+      0.75,
+      32.5
+     ],
+     [
+      1.0,
+      22.0
+     ]
+    ],
+    "height_mm": 90.0,
+    "base_radius_mm": 28.0,
+    "neck_radius_mm": 22.0,
+    "cross_section": "round",
+    "corner_radius_mm": 3.0,
+    "bulge_mm": 12.0,
+    "wall_mm": 1.6,
+    "floor_mm": 3.0,
+    "ribs": 0,
+    "rib_depth_mm": 2.0,
+    "twist_deg": 0.0,
+    "flutes": 0,
+    "flute_depth_mm": 2.0,
+    "wave_amplitude_mm": 1.2,
+    "wave_count": 5,
+    "wave_phase_deg": 0.0,
+    "segments": 96,
+    "rings": 80
+   }
+  },
+  {
+   "name": "ripple-bottle",
+   "time_s": 3261.3,
+   "weight_g": 30.69,
+   "volume_mm3": 24354.4,
+   "layers": 450,
+   "vase": {
+    "build_volume": "tall",
+    "profile": "bottle",
+    "profile_points": [
+     [
+      0.0,
+      35.0
+     ],
+     [
+      0.25,
+      41.5
+     ],
+     [
+      0.5,
+      40.5
+     ],
+     [
+      0.75,
+      32.5
+     ],
+     [
+      1.0,
+      22.0
+     ]
+    ],
+    "height_mm": 90.0,
+    "base_radius_mm": 28.0,
+    "neck_radius_mm": 13.0,
+    "cross_section": "round",
+    "corner_radius_mm": 3.0,
+    "bulge_mm": 12.0,
+    "wall_mm": 1.6,
+    "floor_mm": 3.0,
+    "ribs": 0,
+    "rib_depth_mm": 2.0,
+    "twist_deg": 0.0,
+    "flutes": 0,
+    "flute_depth_mm": 2.0,
+    "wave_amplitude_mm": 0.8,
+    "wave_count": 6,
+    "wave_phase_deg": 0.0,
+    "segments": 96,
+    "rings": 80
+   }
+  },
+  {
+   "name": "ripple-twist",
+   "time_s": 5159.2,
+   "weight_g": 38.65,
+   "volume_mm3": 30670.7,
+   "layers": 450,
+   "vase": {
+    "build_volume": "tall",
+    "profile": "bulb",
+    "profile_points": [
+     [
+      0.0,
+      35.0
+     ],
+     [
+      0.25,
+      41.5
+     ],
+     [
+      0.5,
+      40.5
+     ],
+     [
+      0.75,
+      32.5
+     ],
+     [
+      1.0,
+      22.0
+     ]
+    ],
+    "height_mm": 90.0,
+    "base_radius_mm": 28.0,
+    "neck_radius_mm": 22.0,
+    "cross_section": "round",
+    "corner_radius_mm": 3.0,
+    "bulge_mm": 8.0,
+    "wall_mm": 1.6,
+    "floor_mm": 3.0,
+    "ribs": 10,
+    "rib_depth_mm": 2.0,
+    "twist_deg": 90.0,
+    "flutes": 0,
+    "flute_depth_mm": 2.0,
+    "wave_amplitude_mm": 1.0,
+    "wave_count": 4,
+    "wave_phase_deg": 0.0,
+    "segments": 96,
+    "rings": 80
+   }
+  },
+  {
+   "name": "swan-neck",
+   "time_s": 5084.5,
+   "weight_g": 36.36,
+   "volume_mm3": 28858.1,
+   "layers": 750,
+   "vase": {
+    "build_volume": "tall",
+    "profile": "custom",
+    "profile_points": [
+     [
+      0.0,
+      24.0
+     ],
+     [
+      0.12,
+      30.0
+     ],
+     [
+      0.35,
+      19.0
+     ],
+     [
+      0.7,
+      12.0
+     ],
+     [
+      0.9,
+      14.0
+     ],
+     [
+      1.0,
+      21.0
+     ]
+    ],
+    "height_mm": 150.0,
+    "base_radius_mm": 35.0,
+    "neck_radius_mm": 22.0,
+    "cross_section": "round",
+    "corner_radius_mm": 3.0,
+    "bulge_mm": 12.0,
+    "wall_mm": 1.6,
+    "floor_mm": 3.0,
+    "ribs": 0,
+    "rib_depth_mm": 2.0,
+    "twist_deg": 0.0,
+    "flutes": 0,
+    "flute_depth_mm": 2.0,
+    "wave_amplitude_mm": 0.0,
+    "wave_count": 6,
+    "wave_phase_deg": 0.0,
+    "segments": 96,
+    "rings": 80
+   }
+  },
+  {
+   "name": "ogee-urn",
+   "time_s": 6625.8,
+   "weight_g": 45.99,
+   "volume_mm3": 36498.2,
+   "layers": 600,
+   "vase": {
+    "build_volume": "tall",
+    "profile": "custom",
+    "profile_points": [
+     [
+      0.0,
+      18.0
+     ],
+     [
+      0.1,
+      24.0
+     ],
+     [
+      0.3,
+      38.0
+     ],
+     [
+      0.6,
+      29.0
+     ],
+     [
+      0.85,
+      22.0
+     ],
+     [
+      1.0,
+      30.0
+     ]
+    ],
+    "height_mm": 120.0,
+    "base_radius_mm": 35.0,
+    "neck_radius_mm": 22.0,
+    "cross_section": "round",
+    "corner_radius_mm": 3.0,
+    "bulge_mm": 12.0,
+    "wall_mm": 1.6,
+    "floor_mm": 3.0,
+    "ribs": 12,
+    "rib_depth_mm": 2.0,
+    "twist_deg": 0.0,
+    "flutes": 0,
+    "flute_depth_mm": 2.0,
+    "wave_amplitude_mm": 0.0,
+    "wave_count": 6,
+    "wave_phase_deg": 0.0,
+    "segments": 96,
+    "rings": 80
+   }
+  },
+  {
+   "name": "block60x60x10",
+   "time_s": 1039.4,
+   "weight_g": 15.2,
+   "volume_mm3": 12062.2,
+   "layers": 50,
+   "solid": {
+    "kind": "box",
+    "extents": [
+     60,
+     60,
+     10
+    ]
+   }
+  },
+  {
+   "name": "cube20",
+   "time_s": 747.1,
+   "weight_g": 3.73,
+   "volume_mm3": 2958.9,
+   "layers": 100,
+   "solid": {
+    "kind": "box",
+    "extents": [
+     20,
+     20,
+     20
+    ]
+   }
+  },
+  {
+   "name": "cube40",
+   "time_s": 1755.0,
+   "weight_g": 20.38,
+   "volume_mm3": 16172.4,
+   "layers": 200,
+   "solid": {
+    "kind": "box",
+    "extents": [
+     40,
+     40,
+     40
+    ]
+   }
+  },
+  {
+   "name": "cyl_r20_h50",
+   "time_s": 2003.8,
+   "weight_g": 19.9,
+   "volume_mm3": 15792.2,
+   "layers": 250,
+   "solid": {
+    "kind": "cylinder",
+    "radius": 20,
+    "height": 50,
+    "sections": 96
+   }
+  },
+  {
+   "name": "cyl_r35_h8",
+   "time_s": 981.5,
+   "weight_g": 14.01,
+   "volume_mm3": 11119.9,
+   "layers": 40,
+   "solid": {
+    "kind": "cylinder",
+    "radius": 35,
+    "height": 8,
+    "sections": 96
+   }
+  },
+  {
+   "name": "plate80x80x3",
+   "time_s": 1077.0,
+   "weight_g": 15.45,
+   "volume_mm3": 12258.5,
+   "layers": 15,
+   "solid": {
+    "kind": "box",
+    "extents": [
+     80,
+     80,
+     3
+    ]
+   }
+  },
+  {
+   "name": "tall30x30x80",
+   "time_s": 2992.9,
+   "weight_g": 24.26,
+   "volume_mm3": 19252.2,
+   "layers": 400,
+   "solid": {
+    "kind": "box",
+    "extents": [
+     30,
+     30,
+     80
+    ]
+   }
+  }
+ ]
+}

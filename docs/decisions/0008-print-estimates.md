@@ -1,5 +1,8 @@
 # 0008: Print estimates (M12)
 
+> Updated by 0012: the shipped profile is now the Bambu Lab A1 mini and the formula gained a rounded-line correction, a minimum layer time, a slow first
+> layer, a start overhead and an outline term. Numbers below describe the first version; 0012 has the current ones.
+
 Date: 2026-12-20. Status: accepted.
 
 ## Context

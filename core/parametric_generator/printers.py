@@ -47,6 +47,12 @@ class PrintSettings(BaseModel):
     max_flow_mm3_s: float = Field(11, gt=0, le=100, description="most plastic the hot end melts per second")
     layer_overhead_s: float = Field(3, ge=0, le=120, description="travel, retraction and layer change per layer")
     filament_diameter_mm: float = Field(1.75, gt=0, le=4)
+    # The next four are optional refinements for fast printers (see docs/decisions/0012). At their defaults
+    # they do nothing, so a profile written before they existed gives the same estimate as before.
+    min_layer_time_s: float = Field(0, ge=0, le=60, description="a layer is never printed faster than this: the slicer slows down to let it cool (0 = off)")
+    first_layer_flow_mm3_s: float | None = Field(None, gt=0, le=100, description="plastic per second on the slow first layer (leave out to treat it like any layer)")
+    start_overhead_s: float = Field(0, ge=0, le=3600, description="fixed time per print: start G-code, priming, preparation")
+    turn_penalty_s: float = Field(0, ge=0, le=20, description="extra seconds per layer for each full turn of the outline: ribs, flutes and corners keep the toolhead from reaching full speed")
 
 
 class Printer(BaseModel):

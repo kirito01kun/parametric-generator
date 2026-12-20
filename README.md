@@ -281,15 +281,19 @@ form → 3D preview → export → validation panel → presets → curve editor
 
 ### 8.0 Printer profiles
 
-The printer is described in `config/printers.json`: build volumes (`wide` 180 x 150 x 100 mm, `tall` 100 x 150 x 180 mm), nozzle,
-layer height, material and the safety margin (5 mm per side, so models stay within 170 x 140 x 90 mm or 90 x 140 x 170 mm).
+The printer is described in `config/printers.json`. The shipped, active profile is the **Bambu Lab A1 mini** (0.4 mm nozzle, Bambu PLA Basic):
+build volumes `wide` 180 x 150 x 100 mm and `tall` 100 x 150 x 180 mm (the design boxes the presets use) and `full` 180 x 180 x 180 mm (the
+printer's real volume), nozzle, layer height, material and the safety margin (5 mm per side, so models stay 10 mm inside every box).
+A generic profile is kept in the file too.
 Edit the file to match your printer or add a profile and set `active`; no code change. `python cli/main.py printers` shows what is
 loaded, `GET /api/printer` serves it, and a mistake in the file stops the start with a message naming the field. `PG_PRINTER` and
 `PG_PRINTERS_FILE` pick another profile or file for one run. See `docs/decisions/0007-printer-profiles.md`.
 
-The profile also holds the slicer-like settings (wall lines, infill, speed) and an optional filament price per kg that feed the
-**print estimate** (time, filament length and weight, cost) in the checks panel and the views image. It is a formula, not a slicer, and
-it is labelled as an estimate; see `docs/decisions/0008-print-estimates.md` for what it assumes and how to tune it to your printer.
+The profile also holds the slicer-like settings (wall lines, infill, speeds, minimum layer time, first layer) and an optional filament price per
+kg that feed the **print estimate** (time, filament length and weight, cost) in the checks panel and the views image. It is a formula, not a
+slicer, and it is labelled as an estimate. For the A1 mini it was **fitted against 26 real slices** with Bambu's own default profiles: time
+is typically within 6 % (worst 17 %), weight within 2.5 % (worst 11 %). See `docs/decisions/0012-a1-mini-profile-and-calibrated-estimates.md`
+(what it was fitted to, how accurate it is, how to calibrate further) and `0008` for the formula. Do not quote it to a customer as a promise.
 
 ### 8.0.1 Print advice
 
@@ -388,7 +392,7 @@ Each milestone is small, shippable, and reviewable on its own.
 | **M9** ✅ | Presets + gallery | Preset picker with pictures in the app, gallery pictures of every preset (`python cli/main.py gallery <id>`), a test that fails when a picture is out of date. The preset pack still needs test prints (physical) |
 | **M10** ✅ | Profile curve editor | Drag control points to shape the vase; `custom` profile (vase v0.4.0; v0.5.0 adds styling it part by part, `docs/decisions/0011-part-styles.md`), `show_when` for fields that only apply to some choices |
 | **M11** ✅ | Printer profiles | A printer is a named profile (build volume, nozzle, layer height, material), kept in a file you can edit; `build_volume` choices come from it instead of a hard-coded list; the 180 x 150 x 100 mm box stays the default |
-| **M12** ✅ | Print estimates | Estimated print time, filament length, weight and cost for a printer profile, shown in the checks panel and in the views image; numbers are estimates and say so |
+| **M12** ✅ | Print estimates | Estimated print time, filament length, weight and cost for a printer profile, shown in the checks panel and in the views image; numbers are estimates and say so. The shipped profile is the Bambu Lab A1 mini, with speeds and the cooling slow-down fitted to real slices (0012) |
 | **M13** ✅ | Print-fit advice | Slicer-style hints: overhang and support estimate, best orientation (lay-flat suggestion), and "will it print in vase (spiral) mode" (single wall, wall vs nozzle width); advice, never an error |
 | **M14** ✅ | Saved designs | Save the current settings as your own named design (a small JSON file, versioned with the generator), reopen, rename, delete; designs sit beside the built-in presets in the picker |
 | **M15** | Undo and compare | Undo/redo of every setting change (including curve points), and compare two designs side by side (two previews plus a table of differing settings and measurements) |

@@ -79,8 +79,9 @@ def test_a_mushroom_is_better_printed_upside_down():
 def test_a_turn_that_does_not_fit_a_print_box_is_not_suggested(monkeypatch):
     from parametric_generator import build_volume
 
-    monkeypatch.setitem(build_volume.BUILD_VOLUMES_MM, "wide", (180.0, 150.0, 20.0))  # too low for the 30 mm mushroom
-    monkeypatch.setitem(build_volume.BUILD_VOLUMES_MM, "tall", (30.0, 30.0, 20.0))
+    # make every print box variant too low for the 30 mm mushroom, whatever variants the active printer profile has
+    for name in list(build_volume.BUILD_VOLUMES_MM):
+        monkeypatch.setitem(build_volume.BUILD_VOLUMES_MM, name, (30.0, 30.0, 20.0))
     items = advise(lathe(MUSHROOM), active_printer())
     assert by_code(items, "supports")["data"]["needed"] and "orientation" not in codes(items)
 
