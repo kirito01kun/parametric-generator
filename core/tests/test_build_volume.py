@@ -22,14 +22,14 @@ def test_the_two_variants_swap_height_and_width():
     assert print_box("tall") == (100.0, 150.0, 180.0)
 
 
-def test_safe_size_leaves_5_mm_on_every_side():
-    assert safe_size("wide") == (170.0, 140.0, 90.0)
-    assert safe_size("tall") == (90.0, 140.0, 170.0)
+def test_safe_size_leaves_2_5_mm_on_every_side():
+    assert safe_size("wide") == (175.0, 145.0, 95.0)
+    assert safe_size("tall") == (95.0, 145.0, 175.0)
 
 
 def test_the_envelope_is_the_loosest_limit_over_all_variants():
-    assert ENVELOPE_HEIGHT_MM == 170.0
-    assert ENVELOPE_XY_MM == 170.0  # the 'full' variant: 180 x 180 minus the margins
+    assert ENVELOPE_HEIGHT_MM == 175.0  # tall
+    assert ENVELOPE_XY_MM == 145.0  # wide: the shorter of its two floor sides, the widest round shape that fits any variant's floor
 
 
 def test_unknown_variant_is_named_in_the_error():
@@ -68,12 +68,12 @@ def test_cap_schema_lowers_maxima_without_changing_the_original():
         "free": {"maximum": 500},
     }}
     capped = cap_schema(schema, "tall")["properties"]
-    assert (capped["h"]["maximum"], capped["h"]["default"]) == (170, 160)
-    assert capped["r"]["maximum"] == 45 and capped["d"]["maximum"] == 90
-    assert capped["x"]["maximum"] == 90 and capped["y"]["maximum"] == 140
+    assert (capped["h"]["maximum"], capped["h"]["default"]) == (170, 160)  # tall allows 175, the schema asked for less
+    assert capped["r"]["maximum"] == 47.5 and capped["d"]["maximum"] == 95
+    assert capped["x"]["maximum"] == 95 and capped["y"]["maximum"] == 140
     assert capped["free"]["maximum"] == 500
     wide = cap_schema(schema, "wide")["properties"]
-    assert (wide["h"]["maximum"], wide["h"]["default"]) == (90, 90)  # default pulled inside the range
+    assert (wide["h"]["maximum"], wide["h"]["default"]) == (95, 95)  # default pulled inside the range
     assert schema["properties"]["h"]["maximum"] == 170
 
 

@@ -122,9 +122,9 @@ def test_the_number_of_parts_must_match_the_points():
 
 def test_a_part_that_makes_the_vase_too_wide_is_refused_where_it_sits():
     big_ripples = PartStyle(wave_amplitude_mm=5, wave_count=4, wave_phase_deg=90)  # a crest a quarter of the way into the part
-    wide_profile = [(0, 40), (0.3, 41), (0.6, 32), (1, 20)]
+    wide_profile = [(0, 43), (0.3, 44), (0.6, 35), (1, 20)]
     base = dict(profile="custom", style_mode="parts", profile_points=wide_profile)
-    with pytest.raises(ValueError, match="Too wide"):  # a crest on the widest part: 2 * (about 40.5 + 5) = 91 > 89.5
+    with pytest.raises(ValueError, match="Too wide"):  # a crest on the widest part: 2 * (about 43.5 + 5) = 97 > 95
         VaseParams(parts=[PartStyle(), big_ripples, PartStyle()], **base)
     VaseParams(parts=[PartStyle(), PartStyle(), big_ripples], **base)  # same ripples on the narrow top part are fine
 

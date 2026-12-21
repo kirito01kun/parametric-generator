@@ -1,5 +1,5 @@
 {
-  "_help": "Printer profiles. Edit or add your own, then set \"active\" to its id (or set the PG_PRINTER environment variable). Sizes are in mm. The volumes 'wide' and 'tall' must stay: the built-in presets use them. print_settings and filament_cost_per_kg (your price per kg, in 'currency') only feed the rough print estimates. The 'bambu-a1-mini' profile uses Bambu's own defaults for that printer (0.20mm Standard, Bambu PLA Basic) and its estimate numbers were fitted against real slices: see docs/decisions/0012-a1-mini-profile-and-calibrated-estimates.md. Other details: docs/decisions/0007-printer-profiles.md",
+  "_help": "Printer profiles. Edit or add your own, then set \"active\" to its id (or set the PG_PRINTER environment variable). Sizes are in mm. The volumes 'wide' and 'tall' must stay: the built-in presets use them. Models may come within safety_margin_mm of every side of a volume (2.5 mm: the largest model is 175 x 145 x 95 mm wide, 95 x 145 x 175 mm tall; docs/decisions/0014-print-envelope-and-margin.md). print_settings and filament_cost_per_kg (your price per kg, in 'currency') only feed the rough print estimates. The 'bambu-a1-mini' profile uses Bambu's own defaults for that printer (0.20mm Standard, Bambu PLA Basic) and its estimate numbers were fitted against real slices: see docs/decisions/0012-a1-mini-profile-and-calibrated-estimates.md. Other details: docs/decisions/0007-printer-profiles.md",
   "active": "bambu-a1-mini",
   "materials": {
     "Bambu PLA Basic": {
@@ -27,7 +27,7 @@
       "nozzle_mm": 0.4,
       "layer_height_mm": 0.2,
       "material": "Bambu PLA Basic",
-      "safety_margin_mm": 5,
+      "safety_margin_mm": 2.5,
       "filament_cost_per_kg": null,
       "currency": "USD",
       "print_settings": {
@@ -54,11 +54,6 @@
           100,
           150,
           180
-        ],
-        "full": [
-          180,
-          180,
-          180
         ]
       }
     },
@@ -67,7 +62,7 @@
       "nozzle_mm": 0.4,
       "layer_height_mm": 0.2,
       "material": "PLA",
-      "safety_margin_mm": 5,
+      "safety_margin_mm": 2.5,
       "filament_cost_per_kg": null,
       "currency": "USD",
       "print_settings": {

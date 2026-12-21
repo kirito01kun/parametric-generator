@@ -23,7 +23,7 @@ Each generator's README lists its parameters, presets, print tips and status. Ne
 - **Print advice**: supports, a better orientation, and whether it can print in vase (spiral) mode. Advice only, it never blocks anything.
 - **Presets with pictures**, and **My designs**: your own saved settings (`designs/<generator>/*.json`).
 - **Downloads**: the STL and a views image (the model from every direction, with its measurements).
-- **Printer profiles** in `config/printers.json`: build volumes, nozzle, layer height, material and print speeds. The safe size is the box minus 5 mm on every side.
+- **Printer profiles** in `config/printers.json`: build volumes, nozzle, layer height, material and print speeds. Models may come within 2.5 mm of every side of the box: at most 175 × 145 × 95 mm wide, or 95 × 145 × 175 mm tall (`docs/decisions/0014-print-envelope-and-margin.md`).
 
 Everything is in millimetres, Z-up, with the model sitting on Z = 0.
 

@@ -7,8 +7,11 @@ A generator that cares about orientation adds a `build_volume` parameter (one of
 Its parameter limits are then checked against the safe size (print box minus margins) of the
 chosen variant. `validate()` takes the same safe size, so every check agrees.
 
-    wide   180 x 150 x 100 mm   low, broad things: ornaments, coasters, wall art
+    wide   180 x 150 x 100 mm   low, broad things: frames, plates, ornaments, coasters, wall art
     tall   100 x 150 x 180 mm   tall things: vases, lamp bases
+
+With the 2.5 mm margin per side of the shipped profile, the largest model is 175 x 145 x 95 mm wide
+and 95 x 145 x 175 mm tall (docs/decisions/0014-print-envelope-and-margin.md).
 
 To add a variant, add it to `build_volumes` in config/printers.json; generators pick it up
 (their `build_volume` choice is built from this table).

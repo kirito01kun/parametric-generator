@@ -115,7 +115,7 @@ UI shows and the export gate enforces:
 | Flat bottom on Z=0 | Contact area ≥ threshold |
 | Minimum wall thickness | ≥ 2 × nozzle width (default 0.8 mm) |
 | Overhang angle | Warn above 45° (allow per-generator override, e.g. vase-mode shapes) |
-| Size limit | Whole model inside the print box with 5 mm to spare on every side. The box depends on the build volume variant: `wide` 180 × 150 × 100 mm (at most 170 × 140 × 90) or `tall` 100 × 150 × 180 mm (at most 90 × 140 × 170). Error, not a warning |
+| Size limit | Whole model inside the print box with 2.5 mm to spare on every side. The box depends on the build volume variant: `wide` 180 × 150 × 100 mm (at most 175 × 145 × 95) or `tall` 100 × 150 × 180 mm (at most 95 × 145 × 175). Error, not a warning |
 | Triangle budget | Warn above ~1.5M triangles (huge files hurt slicers and buyers) |
 
 Severity levels: **error** (blocks export), **warning** (shown to user).
@@ -130,7 +130,7 @@ How the checks are implemented (`core/parametric_generator/validate.py`):
 | `small_bed_contact` | warning | Under 25 mm2 of flat surface on Z = 0 |
 | `thin_wall` | warning below 0.8 mm, error below 0.4 mm | Wall thickness measured by shooting about 600 rays inward from sampled faces (fixed seed, repeatable). Takes about 2 s for 30k triangles; large meshes get fewer samples |
 | `overhang` | warning | 10 mm2 or more of surface leaning past 45° from vertical (faces on the bed excluded) |
-| `too_big` | error | Larger than the safe size of the chosen variant (`safe_size(name)`; 170 × 140 × 90 mm for the default `wide`, `SAFE_MAX_SIZE_MM`) |
+| `too_big` | error | Larger than the safe size of the chosen variant (`safe_size(name)`; 175 × 145 × 95 mm for the default `wide`, `SAFE_MAX_SIZE_MM`) |
 | `too_many_triangles` | warning | Triangle budget |
 
 The wall and overhang limits are keyword arguments of `validate()` (`min_wall_mm`,
@@ -193,8 +193,8 @@ described below.
 ### 6.1 Printer profiles
 
 The printer is described in `config/printers.json`. The shipped, active profile is the **Bambu Lab A1 mini** (0.4 mm nozzle, Bambu PLA Basic):
-build volumes `wide` 180 x 150 x 100 mm and `tall` 100 x 150 x 180 mm (the design boxes the presets use) and `full` 180 x 180 x 180 mm (the
-printer's real volume), nozzle, layer height, material and the safety margin (5 mm per side, so models stay 10 mm inside every box).
+build volumes `wide` 180 x 150 x 100 mm and `tall` 100 x 150 x 180 mm (the printer's 180 mm cube, used in the two orientations the generators offer), nozzle, layer height, material and the safety margin (2.5 mm per side, so models
+are at most 175 x 145 x 95 mm wide or 95 x 145 x 175 mm tall; `docs/decisions/0014-print-envelope-and-margin.md`).
 A generic profile is kept in the file too.
 Edit the file to match your printer or add a profile and set `active`; no code change. `python cli/main.py printers` shows what is
 loaded, `GET /api/printer` serves it, and a mistake in the file stops the start with a message naming the field. `PG_PRINTER` and

@@ -33,15 +33,14 @@ def _problem(tmp_path, match, **kw):
         pr.load_file(_write(tmp_path, **kw))
 
 
-def test_the_shipped_profile_is_the_a1_mini_with_the_design_boxes_unchanged():
+def test_the_shipped_profile_is_the_a1_mini_with_the_two_print_boxes():
     p = pr.active_printer()
     assert p.id == "bambu-a1-mini"
-    # wide and tall are the design boxes the presets use; full is the printer's real 180 mm cube
+    # the two print boxes; models may come within 2.5 mm of every side (0014): 175 x 145 x 95 wide, 95 x 145 x 175 tall
     assert p.build_volumes["wide"] == (180, 150, 100) and p.build_volumes["tall"] == (100, 150, 180)
-    assert p.build_volumes["full"] == (180, 180, 180)
-    assert (SAFETY_MARGIN_MM, DEFAULT_VOLUME) == (5, "wide")
-    assert safe_size("wide") == (170, 140, 90) and safe_size("full") == (170, 170, 170)
-    assert set(BUILD_VOLUMES_MM) == {"wide", "tall", "full"}
+    assert (SAFETY_MARGIN_MM, DEFAULT_VOLUME) == (2.5, "wide")
+    assert safe_size("wide") == (175, 145, 95) and safe_size("tall") == (95, 145, 175)
+    assert set(BUILD_VOLUMES_MM) == {"wide", "tall"}
     assert (p.nozzle_mm, p.layer_height_mm, p.material) == (0.4, 0.2, "Bambu PLA Basic")
 
 

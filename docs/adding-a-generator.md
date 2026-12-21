@@ -6,8 +6,9 @@ The vase (`generators/vase/`) is the reference: copy its pattern.
 ## 1. Decide before coding
 Write down, in the generator's README (use `docs/generator-readme-template.md`):
 - **What it makes** and who prints it (one paragraph).
-- **The size rule.** Everything must fit the print box with a 5 mm margin per side (`AGENTS.md` rule 0). Check which box fits the typical
-  object (a picture frame for a 10 x 15 cm photo needs the `full` box; a pot may be `tall`). Add a `build_volume` parameter if more than one box makes sense.
+- **The size rule.** Everything must fit the print box with a 2.5 mm margin per side (`AGENTS.md` rule 0): at most 175 × 145 × 95 mm `wide`
+  or 95 × 145 × 175 mm `tall`. Check which box fits the typical object (a picture frame lies flat in `wide`: a 10 × 15 cm photo needs about
+  116 × 166 mm; a pot may be `tall`). Add a `build_volume` parameter if more than one box makes sense.
 - **How many parts.** The contract returns one mesh. A part that comes with a lid or a stand is either printed in separate runs (one generator
   parameter such as `part = body | lid`) or laid out side by side as two closed shells in one mesh. Pick one and record it in a decision note before building.
 - **Parameters** with units, ranges that cannot exceed the safe size, and a default for every one.

@@ -50,7 +50,7 @@ def test_a_tall_vase_is_refused_in_the_wide_box_but_fits_in_the_tall_one():
         VaseParams(build_volume="wide", **tall)
     mesh = GENERATOR.build(VaseParams(build_volume="tall", **tall))
     size = mesh.bounds[1] - mesh.bounds[0]
-    assert size[2] == pytest.approx(170, abs=0.01)
+    assert size[2] == pytest.approx(175, abs=0.01)
     assert not has_errors(validate(mesh, build_volume=safe_size("tall"), wall_samples=100))
 
 

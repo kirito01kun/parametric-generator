@@ -209,7 +209,7 @@ def test_waves_make_a_valid_printable_mesh():
 
 def test_waves_count_towards_the_width():
     with pytest.raises(ValueError, match="Too wide"):
-        VaseParams(build_volume="tall", profile="cylinder", base_radius_mm=44, wave_amplitude_mm=2)
+        VaseParams(build_volume="tall", profile="cylinder", base_radius_mm=46, wave_amplitude_mm=2)  # 2 * (46 + 2) = 96 > 95
 
 
 def test_steep_ripples_warn_about_overhangs():

@@ -1,6 +1,6 @@
 # 0012: The Bambu Lab A1 mini profile and calibrated print estimates
 
-Date: 2026-12-20. Status: accepted. Refines 0007 (profiles) and 0008 (estimates).
+Date: 2026-12-20. Status: accepted. Refines 0007 (profiles) and 0008 (estimates). The `full` volume described below was removed by 0014.
 
 ## Context
 The estimates of 0008 used a generic printer (45 mm/s, 11 mm3/s). The only printer in use is a **Bambu Lab A1 mini**, which prints several times

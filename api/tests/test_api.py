@@ -13,7 +13,7 @@ def test_lists_the_vase():
 
 def test_schema_has_parameters_with_limits():
     props = client.get("/api/generators/vase/schema").json()["properties"]
-    assert props["height_mm"]["minimum"] == 40 and props["height_mm"]["maximum"] == 170  # tall is the default
+    assert props["height_mm"]["minimum"] == 40 and props["height_mm"]["maximum"] == 175  # tall is the default: 175 mm high
 
 
 def test_schema_limits_follow_the_build_volume():
@@ -21,8 +21,8 @@ def test_schema_limits_follow_the_build_volume():
         props = client.get(f"/api/generators/vase/schema?build_volume={volume}").json()["properties"]
         return props["height_mm"]["maximum"], props["base_radius_mm"]["maximum"], props["neck_radius_mm"]["maximum"]
 
-    assert limits("tall") == (170, 45, 45)
-    assert limits("wide") == (90, 70, 70)
+    assert limits("tall") == (175, 47.5, 47.5)  # 95 mm wide
+    assert limits("wide") == (95, 72.5, 72.5)  # 145 mm deep
 
 
 def test_schema_limits_the_radius_of_every_profile_point_to_the_build_volume():
@@ -30,8 +30,8 @@ def test_schema_limits_the_radius_of_every_profile_point_to_the_build_volume():
         prop = client.get(f"/api/generators/vase/schema?build_volume={volume}").json()["properties"]["profile_points"]
         return prop["items"]["prefixItems"][1]["maximum"], max(r for _, r in prop["default"])
 
-    assert point_max("tall") == (45, 41.5)
-    assert point_max("wide")[0] == 70
+    assert point_max("tall") == (47.5, 41.5)
+    assert point_max("wide")[0] == 72.5
 
 
 def test_preview_builds_a_custom_profile():
@@ -63,8 +63,8 @@ def test_picture_of_an_unknown_preset_is_404_and_cannot_reach_other_files():
 
 def test_schema_offers_every_build_volume_and_defaults_to_tall():
     prop = client.get("/api/generators/vase/schema").json()["properties"]["build_volume"]
-    assert set(prop["enum"]) == {"tall", "wide", "full"} and prop["default"] == "tall"  # the choices follow config/printers.json
-    assert "100 \u00d7 150 \u00d7 180" in prop["description"] and "180 \u00d7 180 \u00d7 180" in prop["description"]
+    assert set(prop["enum"]) == {"tall", "wide"} and prop["default"] == "tall"  # the choices follow config/printers.json
+    assert "100 \u00d7 150 \u00d7 180" in prop["description"] and "180 \u00d7 150 \u00d7 100" in prop["description"]
 
 
 def test_schema_with_an_unknown_build_volume_is_422():
@@ -154,8 +154,9 @@ def test_printer_endpoint_describes_the_active_profile():
     body = client.get("/api/printer").json()
     assert body["id"] == "bambu-a1-mini" and body["material"] == "Bambu PLA Basic" and body["nozzle_mm"] == 0.4
     assert body["volumes"]["wide"]["print_box_mm"] == [180, 150, 100]
-    assert body["volumes"]["tall"]["safe_size_mm"] == [90, 140, 170]
-    assert body["volumes"]["full"]["print_box_mm"] == [180, 180, 180]
+    assert body["volumes"]["tall"]["safe_size_mm"] == [95, 145, 175]
+    assert body["volumes"]["wide"]["safe_size_mm"] == [175, 145, 95]
+    assert set(body["volumes"]) == {"wide", "tall"} and body["safety_margin_mm"] == 2.5
     assert body["default_volume"] == "wide" and body["material_density_g_cm3"] == 1.26
     assert body["print_settings"]["min_layer_time_s"] == 6
 

@@ -24,7 +24,7 @@ from .build_volume import DEFAULT_VOLUME, SAFETY_MARGIN_MM, print_box, safe_size
 # `build_volume` parameter. Generators keep their parameter limits under the safe size so it cannot
 # be exceeded, and validate() enforces it as an error: pass the variant's safe size as `build_volume`.
 PRINT_BOX_MM = print_box(DEFAULT_VOLUME)
-SAFE_MAX_SIZE_MM = safe_size(DEFAULT_VOLUME)  # (170, 140, 90)
+SAFE_MAX_SIZE_MM = safe_size(DEFAULT_VOLUME)  # (175, 145, 95)
 SAFE_MAX_XY_MM = min(SAFE_MAX_SIZE_MM[:2])  # for round shapes: the widest allowed diameter
 SAFE_MAX_HEIGHT_MM = SAFE_MAX_SIZE_MM[2]
 DEFAULT_BUILD_VOLUME_MM = SAFE_MAX_SIZE_MM
