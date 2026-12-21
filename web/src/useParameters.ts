@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchSchema } from "./api";
+import { commit, initHistory, redo as redoH, replace, undo as undoH, type History } from "./history";
 import { valuesAfterChange } from "./parts";
 import { clampValues, defaultValues, fieldsFromSchema, isDefault, type Field, type Value, type Values } from "./schema";
 
@@ -16,6 +17,11 @@ export type Parameters = {
   /** Replace all values at once (picking a preset). */
   apply: (values: Values) => void;
   reset: () => void;
+  /** Step back / forward through the changes made to the settings. */
+  undo: () => void;
+  redo: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
   atDefaults: boolean;
   retry: () => void;
 };
@@ -23,7 +29,10 @@ export type Parameters = {
 /** Loads the parameter schema of the selected generator and keeps the current values. */
 export function useParameters(generatorId: string | null): Parameters {
   const [state, setState] = useState<ParametersState>({ status: "idle" });
-  const [values, setValues] = useState<Values>({});
+  const [history, setHistory] = useState<History>(() => initHistory({}));
+  const values = history.present;
+  // A fresh start (another generator, a reload): no steps to go back to.
+  const setValues = useCallback((v: Values) => setHistory(initHistory(v)), []);
   const [attempt, setAttempt] = useState(0);
   // The build volume the current fields (their maximums) were made for.
   const builtFor = useRef<string | null>(null);
@@ -64,7 +73,7 @@ export function useParameters(generatorId: string | null): Parameters {
         if (cancelled) return;
         const fields = fieldsFromSchema(schema);
         builtFor.current = volume;
-        setValues((prev) => clampValues(fields, prev));
+        setHistory((h) => replace(h, clampValues(fields, h.present)));
         setState({ status: "ready", fields });
       })
       .catch(() => {
@@ -80,17 +89,56 @@ export function useParameters(generatorId: string | null): Parameters {
   fieldsNow.current = state.status === "ready" ? state.fields : [];
 
   const setValue = useCallback((key: string, value: Value) => {
-    setValues((prev) => valuesAfterChange(fieldsNow.current, prev, key, value));
+    const now = Date.now();
+    setHistory((h) => commit(h, valuesAfterChange(fieldsNow.current, h.present, key, value), now, key));
   }, []);
 
-  const apply = useCallback((next: Values) => setValues(next), []);
+  // Picking a preset or a design, or resetting, is one step of its own.
+  const apply = useCallback((next: Values) => {
+    const now = Date.now();
+    setHistory((h) => commit(h, next, now));
+  }, []);
 
   const reset = useCallback(() => {
-    if (state.status === "ready") setValues(defaultValues(state.fields));
+    if (state.status !== "ready") return;
+    const next = defaultValues(state.fields);
+    const now = Date.now();
+    setHistory((h) => commit(h, next, now));
   }, [state]);
+
+  const undo = useCallback(() => setHistory(undoH), []);
+  const redo = useCallback(() => setHistory(redoH), []);
+
+  // Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z and Ctrl+Y. Text fields keep their own undo.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !["range", "checkbox", "radio"].includes((el as HTMLInputElement).type)))) return;
+      const k = e.key.toLowerCase();
+      if (k === "z" && !e.shiftKey) undo();
+      else if ((k === "z" && e.shiftKey) || k === "y") redo();
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [undo, redo]);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
   const atDefaults = state.status === "ready" ? isDefault(state.fields, values) : true;
-  return { state, values, setValue, apply, reset, atDefaults, retry };
+  return {
+    state,
+    values,
+    setValue,
+    apply,
+    reset,
+    undo,
+    redo,
+    canUndo: history.past.length > 0,
+    canRedo: history.future.length > 0,
+    atDefaults,
+    retry,
+  };
 }

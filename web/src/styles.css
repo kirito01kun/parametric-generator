@@ -1031,3 +1031,9 @@ code {
 .parts__range strong {
   color: var(--ink);
 }
+
+/* Undo / redo / reset buttons in the settings header */
+.section__actions {
+  display: flex;
+  gap: 4px;
+}

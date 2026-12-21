@@ -12,7 +12,7 @@ import DesignsPanel from "./DesignsPanel";
 import PresetPicker from "./PresetPicker";
 
 function Settings({ generator, params }: { generator: GeneratorInfo | null; params: Parameters }) {
-  const { state, values, setValue, reset, atDefaults, retry } = params;
+  const { state, values, setValue, reset, undo, redo, canUndo, canRedo, atDefaults, retry } = params;
   // Which part of the curve is selected (shared by the curve editor's bands and the part settings)
   const [part, setPart] = useState(0);
   return (
@@ -22,9 +22,17 @@ function Settings({ generator, params }: { generator: GeneratorInfo | null; para
           Settings
         </h3>
         {state.status === "ready" && (
-          <button type="button" className="btn btn--ghost btn--inline" onClick={reset} disabled={atDefaults}>
-            Reset
-          </button>
+          <div className="section__actions">
+            <button type="button" className="btn btn--ghost btn--inline" onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)">
+              Undo
+            </button>
+            <button type="button" className="btn btn--ghost btn--inline" onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Shift+Z)">
+              Redo
+            </button>
+            <button type="button" className="btn btn--ghost btn--inline" onClick={reset} disabled={atDefaults}>
+              Reset
+            </button>
+          </div>
         )}
       </div>
 

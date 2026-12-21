@@ -78,7 +78,7 @@ cd web && npm install && npm run dev # terminal 2: UI on http://localhost:5173
 ## Not built
 
 Planned earlier and dropped when the vase was finished (`docs/decisions/0013-docs-per-generator.md`); each can be picked up again as a feature:
-undo/redo of every setting, comparing two designs side by side, exporting and importing a design as one file with a shareable link,
+comparing two designs side by side, exporting and importing a design as one file with a shareable link,
 batch export of size variants with listing images and a license template, a `POST /validate` endpoint for third-party STLs,
 CI and linting, and property tests.
 

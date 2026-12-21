@@ -184,6 +184,9 @@ Printer profile: `GET /printer` (the active one) and `GET /printers`.
 └───────────────┴─────────────────────────────┴──────────────┘
 ```
 
+**Undo and redo.** Undo, Redo and Reset sit in the Settings header (Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl+Y). The history is UI state in
+`web/src/history.ts`; a slider drag is one step, a preset, saved design or Reset is one step (`docs/decisions/0016-undo-redo.md`).
+
 **Checks and export.** The Checks section shows the report for the current settings (status, each error or
 warning in words, and size, volume, thinnest wall, base contact, overhangs, triangles). It reruns about 0.7 s after the
 settings stop changing and keeps the last report on screen, dimmed, while it does. **Export STL** is disabled while the
