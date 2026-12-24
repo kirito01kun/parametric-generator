@@ -9,8 +9,9 @@ presets and documentation. Built so people and AI agents can add generators with
 | Generator | Folder | Status | What it makes |
 |---|---|---|---|
 | **Vase Maker** | [`generators/vase`](generators/vase/README.md) | v0.5.0, finished for now (presets not test-printed yet) | Hollow vases: six silhouettes or a drawn curve, polygon cross-sections, ribs, flutes, ripples, twist, styled part by part |
-| **Picture frame** | `generators/frame` | next | Frames for photos |
-| **Snack pot with lid** | `generators/snack_pot` | after the frame | Pots with lids |
+| **Cookie Cutter Library** | [`generators/cookie_cutter`](generators/cookie_cutter/README.md) | next: design brief and a geometry prototype written, decisions open | A library of fixed cookie-cutter shapes, made into printable cutters and sold in packs |
+| **Picture frame** | [`generators/frame`](generators/frame/README.md) | paused (design brief kept) | Flat frames for photos that slide into a pocket |
+| **Snack pot with lid** | `generators/snack_pot` | not scheduled (layout decision 0015 kept) | Pots with lids |
 
 Each generator's README lists its parameters, presets, print tips and status. New ones follow `docs/adding-a-generator.md`.
 
@@ -84,6 +85,7 @@ CI and linting, and property tests.
 
 ## Next
 
-1. **Picture frame generator** (`generators/frame`): what a frame needs from the print box, one part or several, and the presets are decided
-   in its README before the code.
-2. **Snack pot with lid** (`generators/snack_pot`): decide how the pot and lid are delivered (the contract returns one mesh).
+1. **Cookie cutter library** (`generators/cookie_cutter`): the design brief is written, with a prototype that shows the geometry works. Answer its
+   "Decide before building" list (one generator with a shape browser, per-generator check settings, new libraries, sizes sold, the first 30 shapes), record
+   the answers, then build the pipeline and the first shapes.
+2. **Paused:** the picture frame (`generators/frame`, brief kept) and the snack pot with lid (`generators/snack_pot`, layout decided in 0015).
