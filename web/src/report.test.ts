@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { estimateRows, filenameFromDisposition, formatDuration, measurementRows, statusOf, type Estimate, type Measurements, type Report } from "./report";
+import { describeCheckOptions, estimateRows, filenameFromDisposition, formatDuration, measurementRows, statusOf, type Estimate, type Measurements, type Report } from "./report";
 
 const measurements: Measurements = {
   size_mm: [84.06, 84.06, 80],
@@ -86,5 +86,17 @@ describe("formatDuration", () => {
     expect(formatDuration(45)).toBe("45 min");
     expect(formatDuration(60)).toBe("1 h 00 min");
     expect(formatDuration(125)).toBe("2 h 05 min");
+  });
+});
+
+describe("describeCheckOptions", () => {
+  it("says nothing when the generator uses the general limits", () => {
+    expect(describeCheckOptions(undefined)).toEqual([]);
+    expect(describeCheckOptions({})).toEqual([]);
+  });
+  it("names every limit the generator changed", () => {
+    expect(describeCheckOptions({ min_wall_mm: 0.48 })).toEqual(["walls down to 0.48 mm"]);
+    expect(describeCheckOptions({ overhang_limit_deg: null })).toEqual(["overhangs are not checked"]);
+    expect(describeCheckOptions({ overhang_limit_deg: 60, min_bed_contact_mm2: 30 })).toEqual(["overhangs up to 60°", "a base of at least 30 mm²"]);
   });
 });

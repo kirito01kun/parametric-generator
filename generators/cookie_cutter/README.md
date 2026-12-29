@@ -1,96 +1,86 @@
-# Cookie Cutter Library (design brief, not built yet)
+# Cookie Cutter (v0.1.0)
 
-A library of cookie cutters: hundreds of fixed shapes, each turned into a printable cutter, with sizes, pictures and listing files made in bulk.
-
-> **Status: design brief.** Nothing here is built except a scratch prototype (`notes/outline_to_cutter_prototype.py`) that proves the geometry.
-> Numbers marked *prototype* were measured with it on the A1 mini profile. The choices under **Decide before building** need an answer first;
-> record them in a decision note (`docs/decisions/0017-...`) and remove this banner when they are settled.
+A library of fixed cookie-cutter outlines (51 so far), each turned into a printable cutter at any size, with a command that makes whole packs of
+files for selling. The shapes are drawings, not formulas: the work is in the library; the generator is the same for all of them.
 
 ## What it makes
-A cutter is a thin wall that follows a 2D outline, with a wider flange at the foot to press on and a thinned edge at the top that cuts.
-The shapes are **fixed designs, not formulas**: the work is the library (hundreds of outlines, their names, tags, sizes and pictures) and a pipeline that
-turns any outline into a clean, printable STL. The same code makes one cutter for the app's preview and a whole pack for a listing.
-Not covered in the first version: embossing stamps, cutters with detail lines inside, letters and numbers (they need bridges, see below).
+
+A cutter is a thin wall that follows an outline, with a wider flange at the foot to press on and a thinned edge at the top that cuts.
+The cookie is the **inside** of the ring, so `size_mm` is exactly the length of the cookie. The inner face is vertical; the outer face leans inward over
+the top `taper_mm` until only `edge_mm` is left, so nothing overhangs. Sharp inside corners of the outline are rounded by 0.8 mm (a razor notch would
+leave a wall thinner than the edge, and the dough would not fill it anyway).
+Not covered: shapes with holes or several pieces (free-standing rings and loose parts, so letters such as `A` and `O` are out for now), stamps, detail
+lines inside the cookie, handles.
+
+**Mirror rule.** The picture of a shape shows the cookie as you will see it on the dough. A cutter is pressed in upside down, so the printed cutter
+(flange on the plate, edge up) is the **mirror image** of the picture. This is intended. It matters for shapes that face one way.
 
 ## Parts and print box
-- **One part, one closed mesh**, printed upright with the flange on the bed and the cutting edge up. `wide` print box (175 × 145 × 95 mm); a cutter is 10 to
-  30 mm tall, so only the footprint matters. No supports: the outer face tilts inward as it rises, so nothing overhangs (*prototype*).
-- The footprint is the cookie outline plus `2 × (wall + flange)` (about 10 mm with the defaults), so the largest outline is about **164 × 134 mm**.
-- The generator is one entry in the registry, `cookie_cutter`, with the shape as a choice. That keeps the preview, checks, estimate, views image, gallery and
-  API working without changes. Library growth is data, not code.
+One part, one closed mesh, in the `wide` print box (safe size 175 x 145 x 95 mm), printed upright with the flange on the plate and the cutting edge up.
+The long side of the shape is always laid along X. The footprint is the cookie plus `wall + flange` on every side (about 10 mm more than `size_mm`),
+and a size that would not fit is refused with the largest size that does. The cutter is 8 to 40 mm tall, far inside the 95 mm height.
 
-## Parameters (proposed)
-The shapes need no parameters, but a few size settings are cheap and let one shape be sold as a set (small, medium, large).
+## Parameters
 | Parameter | Range | Meaning |
 |---|---|---|
-| `shape` | one library id | Which outline. With hundreds of entries the form needs a browser (grid of pictures, search, categories), not a drop-down |
-| `size_mm` | 25 to 160 | Length of the longest side of the **cookie** (the inside of the cutter). Refused if the finished cutter would not fit 175 × 145 mm |
+| `shape` | one library id | Which outline. The app shows a picture browser with search and categories instead of a drop-down |
+| `size_mm` | 25 to 160 | Length of the longest side of the cookie. Default 70 |
 | `height_mm` | 8 to 40 | Height of the cutter. Default 16 |
 | `wall_mm` | 0.8 to 3 | Wall thickness. Default 1.2 (three printed lines) |
 | `edge_mm` | 0.4 to `wall_mm` | Thickness of the cutting edge at the top. Default 0.6 |
 | `taper_mm` | 1 to 6 | How far down the wall thins to the edge. Default 2 |
-| `flange_mm` | 0 to 10 | Width of the foot flange. Default 4 |
+| `flange_mm` | 0 to 10 | Width of the flange at the foot, 0 for none. Default 4 |
 | `flange_height_mm` | 1 to 4 | Thickness of the flange. Default 1.6 |
 
-## How it is built
-1. Read the outline from its SVG: flatten the curves to a polygon (tolerance 0.05 mm), close it, keep holes as holes.
-2. Scale it so the longest side is `size_mm`, centre it.
-3. The ring is the outline grown outward by the wall (round joins) minus the outline, so **the cookie's size is exactly `size_mm`** and the inner face is vertical.
-4. Stack slabs: the flange, the straight wall, then the taper to the edge. Unite them into one closed mesh.
-5. Run the checks. A shape with a hole inside it (an `A`, an `O`, a ring) produces a second, free-standing ring: add **bridges** (low ribs at the foot,
-   about 2 mm wide) that tie it to the outer wall, or refuse the shape.
-
-*Prototype* (heart, star, flower at 70 mm, wall 1.2, edge 0.6, height 16): builds in 0.1 to 2 s, all watertight; 6 to 25 thousand triangles, except the flower with
-81 thousand because of the stepped taper. Estimated print 19 to 28 minutes and 6.4 to 7.4 g each on the A1 mini profile. Needs three new libraries:
-`shapely` (2D offsets), `mapbox-earcut` (triangulation) and `manifold3d` (union), plus `svgelements` to read SVG. All have wheels for Windows, macOS and Linux.
-The taper should be built more cheaply before the library grows (fewer, taller steps, or a lofted taper).
+Refused with a message: an edge thicker than the wall, a cutter too short for its flange and taper, a footprint beyond the print box.
 
 ## The library
-- **Format.** One SVG per shape in `shapes/<category>/<id>.svg` (closed paths, one outline, holes allowed, no strokes, no text), and **one spreadsheet file**,
-  `shapes/library.csv`, with a row per shape: `id, name, category, tags, source, author, license, added, notes`. CSV because hundreds of rows are easier to edit
-  in a spreadsheet than in JSON, and the same rows feed the listings.
-- **Checks on every shape**, run by the tests and when a shape is added: the outline is one closed polygon (plus holes), not self-crossing; the narrowest
-  neck or gap is at least 2 mm (a thinner cutter feature will not print or cut); the sharpest inside corner is not tighter than the wall; holes get bridges;
-  the file has a row, and the row has a file.
-- **Where shapes come from** is the real bottleneck, not the code:
-  1. *Families made by formula*, written as code that **creates library files** (stars of n points, polygons, scalloped circles, flowers with n petals, hearts,
-     clouds, arches, speech bubbles, gears, leaves). Fast to produce dozens, all original.
-  2. *Your own drawings* in a vector editor, exported as SVG. Original, and the most valuable for selling.
-  3. *Traced silhouettes* of AI images or photos (a tracing tool turns them into paths). Possible, but check the licence and terms of the tool, make sure the
-     result is not a copy of someone's work, and keep the original prompt or file.
-  4. *Open-licence artwork* (public domain / CC0 only; anything that needs credit or forbids commercial use does not belong). Record the source URL in the CSV.
-  5. *Letters and numbers* from a font whose licence allows commercial use of its outlines (check each font), with bridges added.
-  Never trace characters, logos or brand shapes that belong to someone else, and keep `source` and `license` filled for every row: it is your evidence if a listing is challenged.
-- **Size.** Aim for 30 to 40 good, test-printed shapes first and see what sells before drawing hundreds. Group them into packs (animals, holidays, flowers, shapes).
+`shapes/library.csv` has one row per shape (`id, name, category, tags, source, author, license, added, notes`) and `shapes/<category>/<id>.svg` holds its outline.
+Today: shapes 17, stars-hearts 9, flowers-nature 8, seasonal 7, animals 6, objects 4. **Every shape needs its `source`, `author` and `license` filled in**: that is
+your evidence if a listing is ever challenged. The first 51 are built by `make_formula_shapes.py` from circles, ellipses, polygons and curves (so they are original
+work); the script owns the rows whose source starts with `formula:` and keeps every other row.
+
+**Adding a shape.** Draw one closed outline in a vector editor (no holes, no separate pieces), save it as SVG (only the path geometry counts; colours and strokes are
+ignored) into `shapes/<category>/<id>.svg`, add its row to `library.csv`, then run the tests: they check that the files and the rows match one to one, that provenance is
+filled in, and that the outline is one clean polygon with no neck thinner than 3 mm at 50 mm, no self-crossing and no hole.
+Do not trace characters, logos or brand shapes that belong to someone else (a round head with two big round ears is already too close to one: the mouse head was dropped
+for that reason). Open-licence artwork must allow commercial use without credit; note the URL in `source`.
+
+## How it is built
+`library.py` reads the SVG with svgelements (curves flattened to 1/500 of the drawing, transforms applied) and gives the outline as a shapely polygon.
+`geometry.py` rounds the inside corners, grows the outline outward by `wall_mm` with round joins, takes the outline away, and stacks the pieces (flange, straight wall,
+taper in 0.5 mm steps) as extruded polygons united into one closed mesh with manifold3d. A cutter builds in 0.1 to 2 s and has 8,000 to 20,000 triangles.
+
+**Checks and estimate.** The cutting edge is thin on purpose, so the generator states its own check limit (`check_options`): walls down to 80 % of `edge_mm` instead of
+0.8 mm; the checks panel says so. It switches off the vase-mode advice (`skip_advice`), because a one-line spiral would ignore the wall and the flange. The print estimate uses
+settings fitted to this kind of object (`generator_settings` in `config/printers.json`, see `docs/decisions/0017-cookie-cutter-library.md`).
+
+## Presets (`presets.json`)
+`small` 50 mm, `medium` 70 mm and `large` 90 mm: the sizes a set is sold in. They change only the size; the shape stays as chosen. Pictures: `gallery/cookie_cutter/`.
 
 ## Packs and listings
-A script (`cli/main.py pack <category>`, to be written) makes, for each shape and size (for example 50, 70 and 90 mm): the STL, a views picture, and a row for
-a listing sheet (title, tags, sizes, print time and weight from the estimate). It zips each pack with a short print guide and the licence text.
-Output names come from the shape id and size so re-running changes nothing that did not change.
+```
+python cli/main.py pack cookie_cutter --category animals --sizes 50,70,90 --images
+python cli/main.py pack cookie_cutter --shapes heart,star-5 --sizes 70
+```
+Writes `out/packs/cookie_cutter-<category>/` (`stl/<id>-<size>mm.stl`, `views/<id>.png`, `listing.csv` with size, print time, weight, checks, source and licence per file, `README.txt`
+print guide, and `LICENSE.txt` if you create `docs/pack-license.txt` with your own terms; this tool does not write licence terms for you) and a zip of it. File names come from the shape and
+size and the zip has fixed timestamps, so running it again changes nothing that did not change. A shape or size that does not fit or fails a check is left out and named.
 
-## Print tips (expected)
-0.20 mm Standard on the A1 mini, Bambu PLA Basic, 2 to 3 walls, no infill needed (the part is all wall), flange on the plate, cutting edge up.
-A 0.4 mm nozzle makes a 0.6 mm edge from one or two lines; sharper edges (0.4) cut better and break more easily. Print in PLA at 100 % of the file; do not scale in the slicer.
-**Food contact:** printed plastic is porous and the layers hold dough and bacteria. Sell and describe cutters for dough, play-dough, clay and fondant unless you
-use food-safe filament and say how to clean it (hand wash, no dishwasher, no heat). Check what your market (Morocco, the EU, the USA) requires before you promise
-"food safe": this brief is not legal advice.
+## Print tips
+Flange on the plate, edge up, 0.20 mm layers, 2 to 3 walls, no infill needed (the part is all wall), no supports, do not scale in the slicer. On the A1 mini, Bambu PLA Basic: a
+70 mm cutter takes about 15 minutes and 6 to 8 g (estimate; real slices of 90 cutters gave the numbers it was fitted to). The edge is 0.6 mm: let it cool before taking it off.
+**Food contact:** printed plastic is porous and its layers hold dough and bacteria. Describe cutters for dough, play-dough, clay or fondant unless you use food-safe filament and say
+how to clean them (hand wash, no dishwasher, no heat). Check what your market requires before saying "food safe": this is not legal advice.
 
-## Decide before building
-1. **One generator or a separate tool.** Recommended: one registry generator `cookie_cutter` with a `shape` choice (see above), so nothing else in the app changes.
-2. **How the app picks among hundreds of shapes.** The form's drop-down will not do. Recommended: a library browser (picture grid, search by name and tag, filter by
-   category) shown when a generator declares a `library`, plus the existing preset pictures as thumbnails.
-3. **Per-generator checks.** The cutting edge (0.6 mm) is flagged by the thin-wall check (limit 0.8 mm), and the frame brief needs a different overhang rule.
-   Recommended: a small core change so a generator can state its check settings (`min_wall_mm`, `overhang_limit_deg`), with tests, as its own decision note.
-4. **New dependencies.** `shapely`, `mapbox-earcut`, `manifold3d`, `svgelements`. Recommended: accept them and add them to `requirements.txt` with a note in the decision.
-5. **Sizes sold.** One size per listing, or a set (for example 50, 70, 90 mm)? And do you also sell printed cutters (then a plate packer is needed) or only files?
-6. **Islands and letters:** add bridges automatically, or leave such shapes out of version 1? Recommended: leave them out until the plain shapes sell.
-7. **Which 30 shapes first**, and where each comes from (list them in the CSV before drawing).
-
-## Tests (to write)
-Every shape in the library builds, passes `validate()` with the cutter's check settings, and fits the box at every sold size (slow: run them in a separate job, or on
-changed shapes only); the cookie inside the cutter is exactly `size_mm` long (hand calculation); the wall and edge widths measured on a slice match the settings; the CSV
-and the SVG files match one to one; SVG reading handles curves, transforms and holes; the same shape and settings always give the same mesh.
+## Tests
+`generators/cookie_cutter/tests/`: the library files agree and every shape is a clean outline (`test_cookie_library.py`); the cookie inside is exactly `size_mm`, the wall, flange and
+edge widths are measured on cuts through the mesh, no overhang, refusals and the largest size really fits, the mirror rule, every shape builds and passes a light check
+(`test_cookie_cutter_geometry.py`); packs (`test_cookie_pack.py`); the estimate against 90 real slices (`test_cookie_estimate.py`). API tests are in `api/tests/test_api_library.py`.
+The test file names are unique on purpose: pytest here needs unique base names.
 
 ## Status and ideas
-Not started. Ideas not in the first version: a stamp insert that presses the same outline into fondant, detail lines inside the cookie, a handle bar across the top,
-a plate packer that lays several cutters on one print, two-part cutters (outline + stamp), letters and numbers, size sets in one file.
+**Built, not test-printed.** The geometry and numbers were checked on the mesh and against a real slicer (OrcaSlicer with Bambu's A1 mini profiles) but no cutter has been printed and
+used. Print a few (a heart, a star, the gingerbread man, one with a pointed tip) and press them into dough before listing anything.
+Next: bridges for shapes with holes (letters, numbers), a stamp insert, a handle bar, a plate packer that lays several cutters on one print, more shapes (your own drawings first),
+two shapes that were tried and dropped (butterfly, mouse) can come back as better drawings.

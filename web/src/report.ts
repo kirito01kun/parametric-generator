@@ -43,7 +43,21 @@ export type Report = {
   measurements: Measurements;
   estimate?: Estimate | null;
   advice?: Advice[];
+  /** Check limits this generator sets itself instead of the general ones (for example a thinner wall for a cutting edge). */
+  check_options?: Record<string, number | null>;
 };
+
+/** The generator's own check limits in words, so a loosened check is never silent. */
+export function describeCheckOptions(options: Record<string, number | null> | undefined): string[] {
+  if (!options) return [];
+  const lines: string[] = [];
+  if (options.min_wall_mm !== undefined && options.min_wall_mm !== null) lines.push(`walls down to ${options.min_wall_mm} mm`);
+  if (options.overhang_limit_deg === null) lines.push("overhangs are not checked");
+  else if (options.overhang_limit_deg !== undefined) lines.push(`overhangs up to ${options.overhang_limit_deg}°`);
+  if (options.overhang_min_area_mm2 !== undefined && options.overhang_min_area_mm2 !== null) lines.push(`overhangs from ${options.overhang_min_area_mm2} mm² on`);
+  if (options.min_bed_contact_mm2 !== undefined && options.min_bed_contact_mm2 !== null) lines.push(`a base of at least ${options.min_bed_contact_mm2} mm²`);
+  return lines;
+}
 
 export type Status = "passed" | "warnings" | "errors";
 

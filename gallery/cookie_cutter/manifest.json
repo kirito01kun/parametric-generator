@@ -1,0 +1,9 @@
+{
+  "generator": "cookie_cutter",
+  "version": "0.1.0",
+  "presets": {
+    "small": "46a0d92459a5",
+    "medium": "f7b85dd21706",
+    "large": "543c355858f4"
+  }
+}

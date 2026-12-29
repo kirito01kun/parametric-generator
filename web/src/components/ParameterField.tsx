@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import CurveEditor from "./CurveEditor";
+import LibraryBrowser from "./LibraryBrowser";
 import PartsEditor from "./PartsEditor";
 import {
   clampNumber, formatNumber, isInRange, parseNumber,
@@ -137,15 +138,23 @@ type Props = {
   scale?: number;
   /** Curve and parts: which part is selected, and the curve's points (the parts follow them). */
   link?: { selected: number; onSelect: (index: number) => void; points?: Points };
+  /** Library fields load their pictures from this generator. */
+  generatorId?: string;
   onChange: (value: Value) => void;
 };
 
-export default function ParameterField({ field, value, scale, link, onChange }: Props) {
+export default function ParameterField({ field, value, scale, link, generatorId, onChange }: Props) {
   switch (field.kind) {
     case "number":
       return <NumberInput field={field} value={value} onChange={onChange} />;
     case "choice":
       return <ChoiceInput field={field} value={value} onChange={onChange} />;
+    case "library":
+      return generatorId ? (
+        <LibraryBrowser generatorId={generatorId} field={field} value={typeof value === "string" ? value : undefined} onChange={onChange} />
+      ) : (
+        <ChoiceInput field={{ ...field, kind: "choice" }} value={value} onChange={onChange} />
+      );
     case "toggle":
       return <ToggleInput field={field} value={value} onChange={onChange} />;
     case "curve":

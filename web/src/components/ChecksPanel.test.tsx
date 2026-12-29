@@ -95,3 +95,14 @@ describe("ChecksPanel", () => {
     expect(html).toContain("Not checked yet");
   });
 });
+
+describe("ChecksPanel and a generator's own check limits", () => {
+  it("says which limits are not the general ones", () => {
+    const html = renderToStaticMarkup(<ChecksPanel state={{ status: "ready", report: { ...report, check_options: { min_wall_mm: 0.48 } } }} hasGenerator />);
+    expect(html).toContain("checked with its own limits: walls down to 0.48 mm");
+  });
+  it("says nothing when the general limits apply", () => {
+    const html = renderToStaticMarkup(<ChecksPanel state={{ status: "ready", report: { ...report, check_options: {} } }} hasGenerator />);
+    expect(html).not.toContain("own limits");
+  });
+});

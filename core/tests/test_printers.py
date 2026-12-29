@@ -159,3 +159,27 @@ def test_print_settings_have_defaults_and_are_checked(tmp_path):
     assert printer.print_settings.infill_percent == 15 and printer.filament_cost_per_kg is None
     _problem(tmp_path, r"print_settings\.infill_percent", printers={"t": _profile(print_settings={"infill_percent": 150})})
     _problem(tmp_path, "print_settings", printers={"t": _profile(print_settings={"infil": 20})})
+
+
+# --- settings per generator (docs/decisions/0017) --------------------------------------------------------
+
+def _printer_with(generator_settings):
+    base = pr.active_printer()
+    return pr.Printer.model_validate({**base.model_dump(), "generator_settings": generator_settings})
+
+
+def test_a_generators_own_settings_replace_only_what_they_name():
+    printer = _printer_with({"cutter": {"max_flow_mm3_s": 9.5, "turn_penalty_s": 0.2}})
+    own = printer.print_settings_for("cutter")
+    assert (own.max_flow_mm3_s, own.turn_penalty_s) == (9.5, 0.2)
+    assert own.perimeters == printer.print_settings.perimeters and own.min_layer_time_s == printer.print_settings.min_layer_time_s
+    assert printer.print_settings_for("vase") == printer.print_settings and printer.print_settings_for(None) == printer.print_settings
+
+
+def test_settings_for_a_generator_must_be_real_print_settings():
+    import pytest
+
+    with pytest.raises(ValueError, match="generator_settings for 'cutter'"):
+        _printer_with({"cutter": {"max_flo_mm3_s": 9.5}})
+    with pytest.raises(ValueError, match="generator_settings for 'cutter'"):
+        _printer_with({"cutter": {"max_flow_mm3_s": -3}})

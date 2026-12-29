@@ -1,0 +1,5 @@
+{
+  "small": {"size_mm": 50},
+  "medium": {},
+  "large": {"size_mm": 90}
+}

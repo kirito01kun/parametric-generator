@@ -40,6 +40,21 @@ no I/O). The settings form is built from the JSON Schema (`AGENTS.md`, "UI conve
 - Note any decision that the next person would ask "why?" about in `docs/decisions/NNNN-title.md`.
 - Add a line to the generator table in the project `README.md`.
 
-## 5. Done means
+## 5. Libraries of fixed designs
+If the product is a collection rather than a formula (cookie cutters), keep the designs as data and let one generator turn any of them into a model (`generators/cookie_cutter/`):
+a `library` object on the generator (`entries()` gives dicts with `id`, `name`, `category`, `tags`; `image_path(id)` gives an SVG), and a string parameter marked
+`json_schema_extra={"widget": "library"}`. The web app then shows a picture browser with search and categories instead of a drop-down, and `python cli/main.py pack <id>`
+can make whole packs. Keep provenance (source, author, licence) for every design, and test that the data files agree one to one.
+
+## 6. When the general checks or estimate do not fit the object
+Do not weaken the general rules. Say what is different, in the open:
+- `check_options(params)` on the generator: settings for `validate()` (`min_wall_mm`, `overhang_limit_deg`, `overhang_min_area_mm2`, `min_bed_contact_mm2`). The report carries them
+  and the checks panel names them. Use it when the object makes a default check misleading (a cookie cutter's cutting edge is thinner than the default wall limit on purpose).
+- `skip_advice`: codes of print-fit advice that do not apply (`vase_mode` for anything that is not a vase).
+- `generator_settings` in `config/printers.json` (per printer, per generator id): print settings fitted to how that printer prints that kind of object. The general estimate was fitted to
+  vases and solid blocks; a thin ring printed far differently (26 % median error before, 2 % after). **Slice a sample with the real slicer before trusting an estimate for a new kind of
+  object**, keep the numbers in a reference file next to the generator's tests, and test the estimate against them.
+
+## 7. Done means
 All tests pass (`make test`, `make web-test`), the app shows the generator with a live preview and a green checks panel for every preset,
 the gallery pictures are current, the README is written, and at least the default preset has been test-printed (say so in the README, or say it has not).

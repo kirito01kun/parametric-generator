@@ -55,3 +55,22 @@ def test_stl_bytes_round_trip():
     box = _on_bed(trimesh.creation.box(extents=(20, 10, 5)))
     back = trimesh.load(io.BytesIO(stl_bytes(box)), file_type="stl")
     assert back.is_watertight and abs(back.volume - 1000) < 1e-6
+
+
+# --- per-generator check settings (docs/decisions/0017) --------------------------------------------------
+
+def test_a_generator_can_loosen_a_check_and_the_report_says_so():
+    shell = trimesh.creation.annulus(r_min=20, r_max=20.6, height=20)  # a 0.6 mm wall
+    shell.apply_translation((0, 0, 10))
+    default = check(shell)
+    assert any(i.code == "thin_wall" for i in default.issues) and default.check_options == {}
+    loosened = check(shell, options={"min_wall_mm": 0.5})
+    assert not any(i.code == "thin_wall" for i in loosened.issues)
+    assert loosened.check_options == {"min_wall_mm": 0.5} and loosened.to_dict()["check_options"] == {"min_wall_mm": 0.5}
+
+
+def test_an_unknown_check_option_is_refused():
+    import pytest
+
+    with pytest.raises(ValueError, match="Unknown check option"):
+        check(trimesh.creation.box((10, 10, 10)), options={"min_wal_mm": 0.5})

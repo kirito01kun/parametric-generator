@@ -69,8 +69,8 @@ about 30 to 40 minutes and about 30 g; the real number comes from the estimator 
    second run with a generator parameter such as `part = frame | stand` (see `docs/adding-a-generator.md`, "How many parts"), with pegs that fit holes in the back.
    Hanging holes through the front would show; a keyhole recess in the back needs a long bridge. (This differs from the pot and lid, which share a bed, 0015.)
 3. **The overhang warning.** The lip is a flat ceiling over the pocket, so `validate()` reports an overhang and the advice mentions a little support. There is no
-   bridge exemption and a generator cannot tune the check. Recommended: accept the warning for now and say so here after the first test print; add a
-   per-generator setting to the checks only if the warning proves misleading.
+   bridge exemption, but since the cookie cutter (`docs/decisions/0017-cookie-cutter-library.md`) a generator can state its own check limits (`check_options`), and the report says so.
+   Recommended: accept the warning for the first test print, then decide whether a 3 mm bridge deserves a looser `overhang_min_area_mm2`.
 4. **What makes it worth selling.** The border is the only decoration in this brief (profiles and corners). Reliefs such as ribs, ripples or flutes along the
    border, scalloped or wavy outer edges, and a raised inner edge would need their own design; pick two for the first version, if any.
 5. **Which presets** to ship and print first.

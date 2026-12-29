@@ -85,6 +85,7 @@ function Settings({ generator, params }: { generator: GeneratorInfo | null; para
                   key={`${generator.id}-${f.key}`}
                   field={f}
                   value={values[f.key]}
+                  generatorId={generator.id}
                   scale={typeof scaleValue === "number" ? scaleValue : undefined}
                   link={linked ? { selected, onSelect: setPart, points: Array.isArray(points) ? (points as Points) : undefined } : undefined}
                   onChange={(v) => setValue(f.key, v)}

@@ -17,7 +17,7 @@ import os
 import re
 from functools import lru_cache
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
@@ -67,11 +67,26 @@ class Printer(BaseModel):
     filament_cost_per_kg: float | None = Field(None, ge=0, description="in `currency`; leave out to skip the cost estimate")
     currency: str = Field("USD", min_length=1, max_length=8)
     print_settings: PrintSettings = Field(default_factory=PrintSettings)
+    # Settings that replace some of `print_settings` for one generator, keyed by generator id: how this printer prints that kind of object.
+    # A thin-walled cookie cutter is slower and lighter on plastic per second than a vase (docs/decisions/0017).
+    generator_settings: dict[str, dict[str, Any]] = Field(default_factory=dict)
     default_volume: str = "wide"
     build_volumes: dict[str, tuple[Dimension, Dimension, Dimension]]
 
+    def print_settings_for(self, generator_id: str | None) -> PrintSettings:
+        """The print settings to estimate with for this generator: the general ones with that generator's own values on top."""
+        own = self.generator_settings.get(generator_id or "")
+        if not own:
+            return self.print_settings
+        return PrintSettings(**{**self.print_settings.model_dump(), **own})
+
     @model_validator(mode="after")
     def _consistent(self):
+        for generator_id, own in self.generator_settings.items():
+            try:
+                PrintSettings(**{**self.print_settings.model_dump(), **own})
+            except ValueError as err:
+                raise ValueError(f"generator_settings for '{generator_id}' are not valid print settings: {err}") from None
         if not self.build_volumes:
             raise ValueError("build_volumes is empty: give at least 'wide' and 'tall'")
         for name in self.build_volumes:

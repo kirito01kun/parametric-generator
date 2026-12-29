@@ -50,6 +50,8 @@ export type NumberField = Base & {
   def: number;
 };
 export type ChoiceField = Base & { kind: "choice"; options: string[]; def: string };
+/** A choice among many fixed designs, shown as a browser of pictures (widget "library"; the entries come from the generator's library). */
+export type LibraryField = Base & { kind: "library"; options: string[]; def: string };
 export type ToggleField = Base & { kind: "toggle"; def: boolean };
 export type CurveField = Base & {
   kind: "curve";
@@ -69,7 +71,7 @@ export type PartsField = Base & {
   curveKey: string | null; // the curve whose stretches the parts belong to: one part between every two points
 };
 export type UnsupportedField = Base & { kind: "unsupported" };
-export type Field = NumberField | ChoiceField | ToggleField | CurveField | PartsField | UnsupportedField;
+export type Field = NumberField | ChoiceField | LibraryField | ToggleField | CurveField | PartsField | UnsupportedField;
 
 const UNITS: Record<string, string> = { mm: "mm", deg: "°", pct: "%", s: "s", g: "g" };
 
@@ -204,6 +206,9 @@ function buildFields(
 
     if (Array.isArray(prop.enum) && prop.enum.every((o) => typeof o === "string")) {
       const options = prop.enum as string[];
+      if (prop.widget === "library") {
+        return { ...base, kind: "library", options, def: typeof prop.default === "string" && options.includes(prop.default) ? prop.default : options[0] };
+      }
       const def = typeof prop.default === "string" && options.includes(prop.default) ? prop.default : options[0];
       return { ...base, kind: "choice", options, def };
     }

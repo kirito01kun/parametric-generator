@@ -9,7 +9,7 @@ decoration type is a *generator* plugin. The web UI is built from each generator
 parameter schema, so adding a generator never needs UI code.
 
 ## Current state
-One generator is finished: the **vase** (`generators/vase/`). Frame and snack-pot generators come next (see the table in `README.md`).
+Two generators exist: the **vase** (`generators/vase/`, finished) and the **cookie cutter** (`generators/cookie_cutter/`, a library of fixed shapes, built, not test-printed). The frame and snack-pot generators are paused (see the table in `README.md`).
 The shared tools are built: the contract and registry, printability checks, printer profiles (`config/printers.json`), print estimates, print advice, saved designs,
 preset pictures, the views image, the API (`api/main.py`), the CLI (`cli/main.py`) and the web app (`web/`).
 There are no milestones any more (`docs/decisions/0013-docs-per-generator.md`); the "M" numbers in older notes and code comments are history.
@@ -35,7 +35,10 @@ the rules for a new generator are `docs/adding-a-generator.md`, and everything a
 ## Adding a generator
 Create `generators/<id>/` with `__init__.py`, `generator.py` (exposes `GENERATOR`, a subclass of
 `Generator` with a Pydantic `Params` model), `presets.json` and `tests/`, then run `python cli/main.py gallery <id>` for the preset pictures. Copy the pattern from
-`generators/vase/`. The registry and CLI find it automatically.
+`generators/vase/` (or `generators/cookie_cutter/` for a library of fixed designs). The registry and CLI find it automatically.
+Test file names must be unique across the project (pytest here needs unique base names): prefix them with the generator, as `test_cookie_*.py` does.
+A generator can state its own check limits (`check_options`), drop advice that does not apply (`skip_advice`), offer a `library` for the shape browser, and the printer profile can hold
+estimate settings fitted to it (`generator_settings`): see `docs/adding-a-generator.md` section 6 and `docs/decisions/0017-cookie-cutter-library.md`.
 
 ## Rules
 0. Every model must fit inside the print box with a 2.5 mm margin per side (largest model 175 × 145 × 95 mm `wide`, 95 × 145 × 175 mm `tall`, see `docs/decisions/0014-print-envelope-and-margin.md`). The box has variants (`core/parametric_generator/build_volume.py`, read from the active printer profile in `config/printers.json`, see `docs/decisions/0007-printer-profiles.md`; time/filament/cost estimates are in `estimate.py`, see 0008, and the shipped profile is the Bambu Lab A1 mini, whose speeds were fitted to real slices, see 0012 (`core/tests/test_estimate.py` checks it against `core/tests/data/a1mini_slicer_reference.json`; if you change the estimate or the profile numbers, that test must still pass); print-fit advice (supports, orientation, vase mode) is in `advice.py`, see 0009, and must stay advice only; saved designs (the person's own settings, `designs/`, `designs.py`) are user data: never commit generated design files or change their format without a decision note (0010); do not hard-code box sizes or names, and keep `wide` and `tall` in the file): `wide` 180 × 150 × 100 mm (safe size 175 × 145 × 95) and `tall` 100 × 150 × 180 mm (safe size 95 × 145 × 175); there is no other box. Parts that are printed side by side (pot and lid, `docs/decisions/0015-pot-and-lid-layout.md`) are each checked against the box on their own. A generator that is not tied to one shape adds a `build_volume` parameter (see `generators/vase/`; the vase defaults to `tall`) and marks its size parameters with `json_schema_extra={"limit_axis": ...}` so the form's slider maximums follow the choice; one without it uses `wide`. Keep parameter limits under the safe size so it cannot be exceeded; `validate()` reports `too_big` as an error (pass `build_volume=safe_size(name)`), and `core/tests/test_size_limit.py` checks every generator's defaults and presets against their own variant.

@@ -84,6 +84,29 @@ def generator_schema(generator_id: str, build_volume: str | None = None):
     return cap_schema(params_cls.model_json_schema(), volume)
 
 
+@app.get("/api/generators/{generator_id}/library")
+def generator_library(generator_id: str):
+    """The generator's library of fixed designs (for the shape browser), or 404 if it has none."""
+    gen = _generator(generator_id)
+    if gen.library is None:
+        raise HTTPException(status_code=404, detail=f"'{generator_id}' has no library.")
+    entries = gen.library.entries()
+    return {"entries": entries, "categories": sorted({e["category"] for e in entries})}
+
+
+@app.get("/api/generators/{generator_id}/library/{entry_id}/image")
+def generator_library_image(generator_id: str, entry_id: str):
+    """The picture of one library entry (an SVG)."""
+    gen = _generator(generator_id)
+    if gen.library is None:
+        raise HTTPException(status_code=404, detail=f"'{generator_id}' has no library.")
+    try:
+        path = gen.library.image_path(entry_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail=f"No library entry '{entry_id}'.")
+    return Response(content=path.read_bytes(), media_type="image/svg+xml", headers={"Cache-Control": "public, max-age=3600"})
+
+
 @app.get("/api/generators/{generator_id}/presets")
 def generator_presets(generator_id: str):
     gen = _generator(generator_id)
@@ -208,7 +231,7 @@ def generator_check(generator_id: str, values: dict[str, Any] | None = Body(None
     """
     gen = _generator(generator_id)
     params, mesh = _build(gen, values, PREVIEW_CAPS)
-    return check(mesh, params, wall_samples=QUICK_WALL_SAMPLES).to_dict()
+    return check(mesh, params, wall_samples=QUICK_WALL_SAMPLES, options=gen.check_options(params), skip_advice=gen.skip_advice, generator_id=gen.id).to_dict()
 
 
 @app.post("/api/generators/{generator_id}/export/stl")
@@ -216,7 +239,7 @@ def generator_export_stl(generator_id: str, values: dict[str, Any] | None = Body
     """The STL file. Built at full resolution and refused (422) when a check finds an error."""
     gen = _generator(generator_id)
     params, mesh = _build(gen, values, None)
-    report = check(mesh, params)
+    report = check(mesh, params, options=gen.check_options(params), skip_advice=gen.skip_advice, generator_id=gen.id)
     if not report.ok:
         problems = " ".join(i.message for i in report.errors)
         raise HTTPException(status_code=422, detail=f"Export blocked: {problems}")
@@ -231,7 +254,7 @@ def generator_export_collage(generator_id: str, values: dict[str, Any] | None = 
     """One PNG with the model from every direction and its measurements."""
     gen = _generator(generator_id)
     params, mesh = _build(gen, values, COLLAGE_CAPS)
-    report = check(mesh, params, wall_samples=QUICK_WALL_SAMPLES)
+    report = check(mesh, params, wall_samples=QUICK_WALL_SAMPLES, options=gen.check_options(params), skip_advice=gen.skip_advice, generator_id=gen.id)
     png = render_collage(
         mesh,
         title=f"{gen.name}  v{gen.version}",

@@ -1,5 +1,6 @@
 import { parsePrintBox } from "./bed";
 import { decodeMesh, type Mesh } from "./mesh";
+import type { Library } from "./library";
 import { filenameFromDisposition, type Report } from "./report";
 import { parseDesigns, type Design } from "./designs";
 import { parsePresets, type Presets } from "./presets";
@@ -139,4 +140,16 @@ export async function updateDesign(generatorId: string, designId: string, change
 export async function deleteDesign(generatorId: string, designId: string): Promise<void> {
   const res = await fetch(designsUrl(generatorId, designId), { method: "DELETE" });
   if (!res.ok) throw await designFailure(res);
+}
+
+/** The generator's library of fixed designs (404 for a generator without one). */
+export async function fetchLibrary(generatorId: string): Promise<Library> {
+  const res = await fetch(`/api/generators/${encodeURIComponent(generatorId)}/library`);
+  if (!res.ok) throw new Error(`API answered ${res.status}`);
+  return res.json();
+}
+
+/** The picture (an SVG) of one library entry. */
+export function libraryImageUrl(generatorId: string, entryId: string): string {
+  return `/api/generators/${encodeURIComponent(generatorId)}/library/${encodeURIComponent(entryId)}/image`;
 }

@@ -211,5 +211,8 @@ def validate(
     return issues
 
 
+CHECK_OPTION_NAMES = frozenset({"min_wall_mm", "overhang_limit_deg", "overhang_min_area_mm2", "min_bed_contact_mm2"})
+
+
 def has_errors(issues: list[Issue]) -> bool:
     return any(i.severity == "error" for i in issues)

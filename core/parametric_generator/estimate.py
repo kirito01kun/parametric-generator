@@ -45,10 +45,10 @@ def line_area_factor(width: float, layer: float) -> float:
     return 1.0 - (layer / width) * (1.0 - math.pi / 4.0)
 
 
-def estimate(mesh: trimesh.Trimesh, printer: Printer) -> dict[str, Any] | None:
+def estimate(mesh: trimesh.Trimesh, printer: Printer, generator_id: str | None = None) -> dict[str, Any] | None:
     if not (mesh.is_watertight and mesh.is_winding_consistent and mesh.volume > 0):
         return None
-    s = printer.print_settings
+    s = printer.print_settings_for(generator_id)  # the printer's own numbers for this kind of object, if it has them
     width = WIDTH_FACTOR * printer.nozzle_mm
     layer = printer.layer_height_mm
     volume = float(mesh.volume)
@@ -94,6 +94,7 @@ def estimate(mesh: trimesh.Trimesh, printer: Printer) -> dict[str, Any] | None:
             "perimeters": s.perimeters,
             "top_bottom_layers": s.top_bottom_layers,
             "infill_percent": s.infill_percent,
+            "calibrated_for": generator_id if generator_id in printer.generator_settings else None,
         },
     }
 

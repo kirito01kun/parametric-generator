@@ -273,3 +273,14 @@ describe("show_when with several conditions", () => {
     expect(broken.showWhen).toBeNull();
   });
 });
+
+describe("library fields", () => {
+  it("a string choice marked widget library becomes a library field with its default", () => {
+    const fields = fieldsFromSchema({ properties: { shape: { type: "string", enum: ["heart", "star-5"], default: "star-5", widget: "library", description: "Which outline" } } });
+    expect(fields[0]).toMatchObject({ kind: "library", options: ["heart", "star-5"], def: "star-5", label: expect.any(String) });
+  });
+  it("without the widget it stays a plain choice", () => {
+    const fields = fieldsFromSchema({ properties: { shape: { type: "string", enum: ["a", "b"], default: "a" } } });
+    expect(fields[0].kind).toBe("choice");
+  });
+});

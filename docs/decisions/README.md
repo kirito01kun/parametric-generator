@@ -21,5 +21,6 @@ Status is at the top of each note. A note is never rewritten after the fact; a l
 | 0014 | print-envelope-and-margin | Largest model 175 x 145 x 95 mm wide / 95 x 145 x 175 mm tall, 2.5 mm margin; the `full` box is removed |
 | 0015 | pot-and-lid-layout | A pot and its lid are two shells side by side in one mesh, each checked against the box on its own |
 | 0016 | undo-redo | Undo/redo of the settings is UI state with merged slider drags; no API or contract change |
+| 0017 | cookie-cutter-library | A library of fixed shapes as one generator; per-generator checks and estimate settings; packs |
 
 The "M1 to M14" names in older notes and in code comments are the milestones the project was built in. They are history now.

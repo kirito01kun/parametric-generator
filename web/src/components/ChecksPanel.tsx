@@ -1,4 +1,4 @@
-import { estimateRows, measurementRows, statusOf } from "../report";
+import { describeCheckOptions, estimateRows, measurementRows, statusOf } from "../report";
 import type { ChecksState } from "../useChecks";
 
 type Props = { state: ChecksState; hasGenerator: boolean };
@@ -96,6 +96,11 @@ export default function ChecksPanel({ state, hasGenerator }: Props) {
               </ul>
               <p className="checks__note">Advice from the shape alone. It never blocks an export.</p>
             </>
+          )}
+          {describeCheckOptions(report.check_options).length > 0 && (
+            <p className="checks__note">
+              This design is checked with its own limits: {describeCheckOptions(report.check_options).join(", ")}.
+            </p>
           )}
           <p className="checks__note">Quick check. The full check runs again when you export.</p>
         </div>

@@ -184,3 +184,11 @@ def test_format_duration():
 def test_the_views_image_still_draws_with_the_estimate_rows():
     png = render_collage(_cube(), title="Cube", report=check(_cube()))
     assert png[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_an_estimate_uses_the_settings_of_its_generator_when_the_printer_has_them():
+    printer = _printer(generator_settings={"special": {"start_overhead_s": 600}})
+    plain = estimate(_cube(), printer)
+    special = estimate(_cube(), printer, "special")
+    assert special["time_min"] - plain["time_min"] == 10 and special["assumptions"]["calibrated_for"] == "special"
+    assert plain["assumptions"]["calibrated_for"] is None and estimate(_cube(), printer, "other")["time_min"] == plain["time_min"]

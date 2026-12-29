@@ -7,6 +7,7 @@
     python cli/main.py collage vase --preset twisted-tulip -o out/tulip-views.png
     python cli/main.py gallery vase            # pictures of every preset in gallery/vase/
     python cli/main.py gallery vase --check    # list pictures that are missing or out of date
+    python cli/main.py pack cookie_cutter --category animals --sizes 50,70,90 --images   # STL files + listing sheet + pictures, zipped
 """
 from __future__ import annotations
 
@@ -23,6 +24,7 @@ from parametric_generator.build_volume import describe, safe_size, volume_name_o
 from parametric_generator.collage import render_collage, summarize_params  # noqa: E402
 from parametric_generator.export import export_stl  # noqa: E402
 from parametric_generator.gallery import gallery_dir, load_presets, render_gallery, stale_presets  # noqa: E402
+from parametric_generator.packs import build_pack, zip_pack  # noqa: E402
 from parametric_generator.printers import active_printer, all_printers  # noqa: E402
 from parametric_generator.report import check  # noqa: E402
 from parametric_generator.validate import has_errors, validate  # noqa: E402
@@ -39,6 +41,13 @@ def main() -> int:
     ga.add_argument("generator")
     ga.add_argument("--check", action="store_true", help="only list missing or out-of-date pictures (exit 1 if any)")
     ga.add_argument("--all", action="store_true", help="redraw every picture, not only the missing or out-of-date ones")
+    pk = sub.add_parser("pack", help="make a pack of library shapes at several sizes: STL files, listing sheet, pictures, print guide, zip")
+    pk.add_argument("generator")
+    pk.add_argument("--category", help="only the shapes of this category (default: all)")
+    pk.add_argument("--shapes", help="only these shape ids, comma separated")
+    pk.add_argument("--sizes", default="50,70,90", help="sizes in mm, comma separated (default 50,70,90)")
+    pk.add_argument("--images", action="store_true", help="also draw a views picture per shape (slower)")
+    pk.add_argument("-o", "--output", help="folder for the packs (default out/packs)")
     for cmd in (ex, co):
         cmd.add_argument("generator")
         cmd.add_argument("--preset", help="named preset from the generator's presets.json")
@@ -64,6 +73,32 @@ def main() -> int:
         return 0
 
     gen = registry.get(args.generator)
+    if args.cmd == "pack":
+        if gen.library is None:
+            sys.exit(f"'{gen.id}' has no library of shapes to make a pack from.")
+        entries = gen.library.entries()
+        if args.category:
+            entries = [e for e in entries if e["category"] == args.category]
+        if args.shapes:
+            wanted = {s.strip() for s in args.shapes.split(",") if s.strip()}
+            entries = [e for e in entries if e["id"] in wanted]
+        if not entries:
+            sys.exit("No shapes match.")
+        try:
+            sizes = [float(s) for s in args.sizes.split(",") if s.strip()]
+        except ValueError:
+            sys.exit(f"Sizes must be numbers in mm, for example 50,70,90 (got '{args.sizes}').")
+        name = f"{gen.id}-{args.category or 'all'}" if not args.shapes else f"{gen.id}-selection"
+        base = Path(args.output) if args.output else ROOT / "out" / "packs"
+        summary = build_pack(gen, [e["id"] for e in entries], sizes, base / name, images=args.images,
+                             license_file=ROOT / "docs" / "pack-license.txt", progress=print)
+        zip_path = zip_pack(base / name, base / f"{name}.zip")
+        print(f"\n{summary['files']} files for {summary['shapes']} shapes -> {zip_path}")
+        for line in summary["skipped"]:
+            print(f"  left out: {line}")
+        if not summary["license_included"]:
+            print("  note: no docs/pack-license.txt, so the pack has no licence text; add your terms before selling it.")
+        return 0
     if args.cmd == "gallery":
         presets, out_dir = load_presets(gen.id), gallery_dir(gen.id)
         stale = stale_presets(gen, presets, out_dir)
@@ -90,7 +125,7 @@ def main() -> int:
         sys.exit(f"Invalid parameters: {err}")
 
     if args.cmd == "collage":
-        report = check(mesh, params)
+        report = check(mesh, params, options=gen.check_options(params), skip_advice=gen.skip_advice, generator_id=gen.id)
         png = render_collage(
             mesh,
             title=f"{gen.name}  v{gen.version}",
@@ -104,7 +139,7 @@ def main() -> int:
         print(f"Wrote {out}  (checks: {report.summary()})")
         return 0
 
-    issues = validate(mesh, build_volume=safe_size(volume_name_of(params)))
+    issues = validate(mesh, build_volume=safe_size(volume_name_of(params)), **gen.check_options(params))
     for issue in issues:
         print(f"{issue.severity.upper()}: {issue.message}")
     if has_errors(issues):
