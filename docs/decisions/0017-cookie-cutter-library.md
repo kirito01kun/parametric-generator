@@ -18,8 +18,10 @@ blocks) was far off for thin rings.
 5. **Sizes and sale.** Files only for now. The presets are the sizes a set is sold in: `small` 50, `medium` 70, `large` 90 mm. `cli pack` makes any set of shapes at any sizes
    (`--sizes`), with listing sheet, pictures and print guide, zipped repeatably. No plate packer yet (printed cutters are not sold).
 6. **Holes and letters left out of version 1.** The library checks refuse an outline with holes or separate pieces.
-7. **The first 51 shapes are made by formula** (`make_formula_shapes.py`: circles, ellipses, polygons, curves) in six categories, so they are original work, each with its provenance row.
-   Two attempts were dropped: a butterfly (it read as a blob after three tries) and a mouse head (a round head with two large round ears is too close to a trademarked silhouette).
+7. **The shapes are made by formula** (`make_formula_shapes.py`: circles, ellipses, polygons, curves), so they are original work, each with its provenance row. Version 0.1.0 ships **104 shapes in nine categories**
+   (shapes, seasonal, flowers-nature, animals, food, objects, stars-hearts, party-baby, transport): 51 first, 53 added after. Every shape was looked at on a contact sheet, not only checked by program.
+   Thirteen attempts were dropped: a butterfly (a blob after three tries), a mouse head (a round head with two large round ears is too close to a trademarked silhouette), and a snowflake, dog, pig,
+   whale, bee, ladybug, swan, strawberry, present, dress and flame (none read as what they were meant to be). Letters and numbers wait for bridges: half an alphabet does not sell.
 
 ## Other decisions
 - **`size_mm` is the cookie** (the inside of the ring), so the cutter is `2 x (wall + flange)` larger. The long side lies along X. Too big is refused with the largest size that fits (rounded down).
@@ -31,7 +33,7 @@ blocks) was far off for thin rings.
 - Test file names must be unique across the project (pytest uses base names here), so the cutter's are `test_cookie_*`.
 
 ## Evidence
-All 51 shapes slice in OrcaSlicer with Bambu's A1 mini profiles (`generators/cookie_cutter/tests/data/a1mini_cutter_slicer_reference.json` holds the numbers). Estimate against 90 slices (all 51 shapes at 70 mm and 18 at 50 and 90 mm):
+All 104 shapes slice in OrcaSlicer with Bambu's A1 mini profiles (`generators/cookie_cutter/tests/data/a1mini_cutter_slicer_reference.json` holds the numbers). Estimate against 90 slices (the first 51 shapes at 70 mm and 18 of them at 50 and 90 mm), which it was fitted to:
 
 | | Before (vase settings) | After (cutter settings) |
 |---|---|---|
@@ -40,10 +42,11 @@ All 51 shapes slice in OrcaSlicer with Bambu's A1 mini profiles (`generators/coo
 | Time, worst | 166 % too high | 10 % |
 | Weight, median / worst | 4 % / 6 % light | the same (about 4 % light, all within 8 %) |
 
-Held out (each shape left out of its own fit): median 2.4 %, all 90 within 15 %.
+Held out (each shape left out of its own fit): median 2.4 %, all 90 within 15 %. **On the 53 shapes added later and never used in the fit: time median 2.1 %, all within 8 %; weight about 4 % light.**
+The reference file now holds all 143 slices.
 
 ## Limits and what is not done
 - **Nothing has been printed or used on dough.** The geometry and estimate are checked against a slicer, not against plastic and a cookie.
-- The fit covers these 51 shapes at 50 to 90 mm, flange 4 mm, height 16 mm. Other wall, edge, height or flange settings are extrapolated.
+- The fit covers shapes like these at 50 to 90 mm, flange 4 mm, height 16 mm (a very different kind of outline, such as very large solid-looking shapes, is a new test). Other wall, edge, height or flange settings are extrapolated.
 - Real Bambu Studio will differ from OrcaSlicer by a few percent. Weight is about 4 % light.
 - The food-contact wording is guidance, not legal advice. No licence terms are written for you: put them in `docs/pack-license.txt` and `pack` will include them.

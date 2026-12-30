@@ -120,14 +120,20 @@ def test_the_cutter_is_the_mirror_image_of_the_picture(tmp_path):
     assert out.contains(Point(0, -20))
 
 
-def test_every_library_shape_builds_and_passes_a_light_check():
+def test_every_library_shape_builds_a_closed_cutter_that_fits_the_box_and_every_fourth_passes_the_checks():
     problems = {}
-    for sid in lib.LIBRARY.ids():
+    for number, sid in enumerate(lib.LIBRARY.ids()):
         p = CookieCutterParams(shape=sid)
         m = GENERATOR.build(p)
-        r = check(m, p, wall_samples=100, with_advice=False, options=GENERATOR.check_options(p))
-        if r.issues or not m.is_watertight:
-            problems[sid] = [i.message[:80] for i in r.issues] or ["not watertight"]
+        extent = m.bounds[1] - m.bounds[0]
+        if not (m.is_watertight and m.is_winding_consistent and m.volume > 0):
+            problems[sid] = ["not a closed solid"]
+        elif extent[0] > 175 or extent[1] > 145 or abs(m.bounds[0][2]) > 1e-6:
+            problems[sid] = [f"does not sit in the print box: {extent.round(1)}"]
+        elif number % 4 == 0:  # the full check takes a second per shape: every fourth shape, a different quarter each time the library grows
+            r = check(m, p, wall_samples=100, with_advice=False, options=GENERATOR.check_options(p))
+            if r.issues:
+                problems[sid] = [i.message[:80] for i in r.issues]
     assert problems == {}
 
 

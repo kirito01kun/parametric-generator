@@ -1,6 +1,6 @@
 # Cookie Cutter (v0.1.0)
 
-A library of fixed cookie-cutter outlines (51 so far), each turned into a printable cutter at any size, with a command that makes whole packs of
+A library of fixed cookie-cutter outlines (104 so far), each turned into a printable cutter at any size, with a command that makes whole packs of
 files for selling. The shapes are drawings, not formulas: the work is in the library; the generator is the same for all of them.
 
 ## What it makes
@@ -36,15 +36,15 @@ Refused with a message: an edge thicker than the wall, a cutter too short for it
 
 ## The library
 `shapes/library.csv` has one row per shape (`id, name, category, tags, source, author, license, added, notes`) and `shapes/<category>/<id>.svg` holds its outline.
-Today: shapes 17, stars-hearts 9, flowers-nature 8, seasonal 7, animals 6, objects 4. **Every shape needs its `source`, `author` and `license` filled in**: that is
-your evidence if a listing is ever challenged. The first 51 are built by `make_formula_shapes.py` from circles, ellipses, polygons and curves (so they are original
+Today: shapes 17, seasonal 17, flowers-nature 14, animals 12, food 11, objects 10, stars-hearts 9, party-baby 8, transport 6 (104 in all). **Every shape needs its `source`, `author` and `license` filled in**: that is
+your evidence if a listing is ever challenged. All 104 are built by `make_formula_shapes.py` from circles, ellipses, polygons and curves (so they are original
 work); the script owns the rows whose source starts with `formula:` and keeps every other row.
 
 **Adding a shape.** Draw one closed outline in a vector editor (no holes, no separate pieces), save it as SVG (only the path geometry counts; colours and strokes are
 ignored) into `shapes/<category>/<id>.svg`, add its row to `library.csv`, then run the tests: they check that the files and the rows match one to one, that provenance is
 filled in, and that the outline is one clean polygon with no neck thinner than 3 mm at 50 mm, no self-crossing and no hole.
 Do not trace characters, logos or brand shapes that belong to someone else (a round head with two big round ears is already too close to one: the mouse head was dropped
-for that reason). Open-licence artwork must allow commercial use without credit; note the URL in `source`.
+for that reason). A few shapes sit near protected emblems: do not sell the plus sign as a Red Cross or medical symbol. Open-licence artwork must allow commercial use without credit; note the URL in `source`.
 
 ## How it is built
 `library.py` reads the SVG with svgelements (curves flattened to 1/500 of the drawing, transforms applied) and gives the outline as a shapely polygon.
@@ -82,5 +82,5 @@ The test file names are unique on purpose: pytest here needs unique base names.
 ## Status and ideas
 **Built, not test-printed.** The geometry and numbers were checked on the mesh and against a real slicer (OrcaSlicer with Bambu's A1 mini profiles) but no cutter has been printed and
 used. Print a few (a heart, a star, the gingerbread man, one with a pointed tip) and press them into dough before listing anything.
-Next: bridges for shapes with holes (letters, numbers), a stamp insert, a handle bar, a plate packer that lays several cutters on one print, more shapes (your own drawings first),
-two shapes that were tried and dropped (butterfly, mouse) can come back as better drawings.
+**Letters and numbers** need bridges first: A, B, D, O, P, Q, R and several digits have holes, and half an alphabet will not sell. Next: bridges for shapes with holes (letters, numbers), a stamp insert, a handle bar, a plate packer that lays several cutters on one print, more shapes (your own drawings first),
+shapes that were tried and dropped as weak silhouettes (butterfly, mouse, snowflake, dog, pig, whale, bee, ladybug, swan, strawberry, present, dress, flame) can come back as better drawings.

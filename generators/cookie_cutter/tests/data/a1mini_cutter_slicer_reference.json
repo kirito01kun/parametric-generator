@@ -1,11 +1,71 @@
 {
- "_about": "Real slices of the cookie cutters, used to fit and to check the 'cookie_cutter' print estimate of the Bambu Lab A1 mini (docs/decisions/0017). Sliced with OrcaSlicer 2.5.4 and Bambu Studio's own profiles (machine 'Bambu Lab A1 mini 0.4 nozzle', process '0.20mm Standard @BBL A1M', filament 'Bambu PLA Basic @BBL A1M') from the STL the generator produced at the default cutter settings (height 16, wall 1.2, edge 0.6, taper 2, flange 4 x 1.6). time_s is the slicer's total estimated time, weight_g its filament weight.",
+ "_about": "Real slices of the cookie cutters, used to fit and to check the 'cookie_cutter' print estimate of the Bambu Lab A1 mini (docs/decisions/0017). Sliced with OrcaSlicer 2.5.4 and Bambu Studio's own profiles (machine 'Bambu Lab A1 mini 0.4 nozzle', process '0.20mm Standard @BBL A1M', filament 'Bambu PLA Basic @BBL A1M') from the STL the generator produced at the default cutter settings (height 16, wall 1.2, edge 0.6, taper 2, flange 4 x 1.6). time_s is the slicer's total estimated time, weight_g its filament weight. 143 slices: all 104 shapes at 70 mm (the first 51 shapes plus 36 of them at 50 and 90 mm were used to fit; the other 53 shapes were sliced afterwards as a held-out check).",
  "samples": [
+  {
+   "shape": "acorn",
+   "size_mm": 70.0,
+   "time_s": 848.0,
+   "weight_g": 6.11
+  },
+  {
+   "shape": "airplane",
+   "size_mm": 70.0,
+   "time_s": 1096.9,
+   "weight_g": 8.64
+  },
+  {
+   "shape": "apple",
+   "size_mm": 70.0,
+   "time_s": 894.4,
+   "weight_g": 7.31
+  },
   {
    "shape": "arch",
    "size_mm": 70.0,
    "time_s": 852.0,
    "weight_g": 6.6
+  },
+  {
+   "shape": "arrow",
+   "size_mm": 70.0,
+   "time_s": 818.1,
+   "weight_g": 5.99
+  },
+  {
+   "shape": "baby-bottle",
+   "size_mm": 70.0,
+   "time_s": 875.4,
+   "weight_g": 6.09
+  },
+  {
+   "shape": "baby-onesie",
+   "size_mm": 70.0,
+   "time_s": 993.8,
+   "weight_g": 8.02
+  },
+  {
+   "shape": "balloon",
+   "size_mm": 70.0,
+   "time_s": 778.9,
+   "weight_g": 5.65
+  },
+  {
+   "shape": "banana",
+   "size_mm": 70.0,
+   "time_s": 869.4,
+   "weight_g": 6.9
+  },
+  {
+   "shape": "bat",
+   "size_mm": 70.0,
+   "time_s": 1156.1,
+   "weight_g": 7.96
+  },
+  {
+   "shape": "bauble",
+   "size_mm": 70.0,
+   "time_s": 834.6,
+   "weight_g": 6.4
   },
   {
    "shape": "bear-head",
@@ -32,6 +92,12 @@
    "weight_g": 8.67
   },
   {
+   "shape": "bird",
+   "size_mm": 70.0,
+   "time_s": 882.3,
+   "weight_g": 6.0
+  },
+  {
    "shape": "bone",
    "size_mm": 50.0,
    "time_s": 797.4,
@@ -54,6 +120,48 @@
    "size_mm": 70.0,
    "time_s": 873.8,
    "weight_g": 7.11
+  },
+  {
+   "shape": "cactus",
+   "size_mm": 70.0,
+   "time_s": 1052.4,
+   "weight_g": 8.92
+  },
+  {
+   "shape": "candle",
+   "size_mm": 70.0,
+   "time_s": 864.1,
+   "weight_g": 5.78
+  },
+  {
+   "shape": "candy-cane",
+   "size_mm": 70.0,
+   "time_s": 875.1,
+   "weight_g": 7.01
+  },
+  {
+   "shape": "candy-corn",
+   "size_mm": 70.0,
+   "time_s": 852.0,
+   "weight_g": 6.58
+  },
+  {
+   "shape": "car",
+   "size_mm": 70.0,
+   "time_s": 886.8,
+   "weight_g": 6.49
+  },
+  {
+   "shape": "carrot",
+   "size_mm": 70.0,
+   "time_s": 773.9,
+   "weight_g": 4.95
+  },
+  {
+   "shape": "castle",
+   "size_mm": 70.0,
+   "time_s": 1493.6,
+   "weight_g": 10.93
   },
   {
    "shape": "cat-head",
@@ -122,6 +230,12 @@
    "weight_g": 7.21
   },
   {
+   "shape": "cupcake",
+   "size_mm": 70.0,
+   "time_s": 886.4,
+   "weight_g": 6.41
+  },
+  {
    "shape": "diamond",
    "size_mm": 50.0,
    "time_s": 681.5,
@@ -138,6 +252,18 @@
    "size_mm": 90.0,
    "time_s": 790.5,
    "weight_g": 6.7
+  },
+  {
+   "shape": "dinosaur",
+   "size_mm": 70.0,
+   "time_s": 1013.3,
+   "weight_g": 7.64
+  },
+  {
+   "shape": "duck",
+   "size_mm": 70.0,
+   "time_s": 913.6,
+   "weight_g": 6.3
   },
   {
    "shape": "egg",
@@ -212,10 +338,22 @@
    "weight_g": 8.24
   },
   {
+   "shape": "fried-egg",
+   "size_mm": 70.0,
+   "time_s": 861.1,
+   "weight_g": 6.68
+  },
+  {
    "shape": "ghost",
    "size_mm": 70.0,
    "time_s": 888.7,
    "weight_g": 6.89
+  },
+  {
+   "shape": "gingerbread-house",
+   "size_mm": 70.0,
+   "time_s": 985.0,
+   "weight_g": 7.71
   },
   {
    "shape": "gingerbread-man",
@@ -278,10 +416,28 @@
    "weight_g": 6.45
   },
   {
+   "shape": "holly-leaf",
+   "size_mm": 70.0,
+   "time_s": 972.1,
+   "weight_g": 6.34
+  },
+  {
+   "shape": "hot-air-balloon",
+   "size_mm": 70.0,
+   "time_s": 814.9,
+   "weight_g": 5.88
+  },
+  {
    "shape": "house",
    "size_mm": 70.0,
    "time_s": 862.1,
    "weight_g": 6.91
+  },
+  {
+   "shape": "ice-cream-cone",
+   "size_mm": 70.0,
+   "time_s": 797.3,
+   "weight_g": 5.24
   },
   {
    "shape": "leaf",
@@ -290,16 +446,46 @@
    "weight_g": 6.91
   },
   {
+   "shape": "lightbulb",
+   "size_mm": 70.0,
+   "time_s": 833.3,
+   "weight_g": 6.05
+  },
+  {
    "shape": "lightning-bolt",
    "size_mm": 70.0,
    "time_s": 837.5,
    "weight_g": 5.8
   },
   {
+   "shape": "lollipop",
+   "size_mm": 70.0,
+   "time_s": 797.6,
+   "weight_g": 5.68
+  },
+  {
+   "shape": "mitten",
+   "size_mm": 70.0,
+   "time_s": 979.3,
+   "weight_g": 7.67
+  },
+  {
+   "shape": "mountain",
+   "size_mm": 70.0,
+   "time_s": 812.4,
+   "weight_g": 6.46
+  },
+  {
    "shape": "mushroom",
    "size_mm": 70.0,
    "time_s": 933.3,
    "weight_g": 7.3
+  },
+  {
+   "shape": "music-note",
+   "size_mm": 70.0,
+   "time_s": 888.0,
+   "weight_g": 6.9
   },
   {
    "shape": "octagon",
@@ -314,16 +500,70 @@
    "weight_g": 5.87
   },
   {
+   "shape": "owl",
+   "size_mm": 70.0,
+   "time_s": 1013.6,
+   "weight_g": 7.68
+  },
+  {
+   "shape": "paper-plane",
+   "size_mm": 70.0,
+   "time_s": 823.0,
+   "weight_g": 6.19
+  },
+  {
+   "shape": "party-hat",
+   "size_mm": 70.0,
+   "time_s": 828.5,
+   "weight_g": 6.23
+  },
+  {
+   "shape": "pear",
+   "size_mm": 70.0,
+   "time_s": 832.5,
+   "weight_g": 6.08
+  },
+  {
+   "shape": "penguin",
+   "size_mm": 70.0,
+   "time_s": 975.2,
+   "weight_g": 7.34
+  },
+  {
    "shape": "pentagon",
    "size_mm": 70.0,
    "time_s": 832.0,
    "weight_g": 6.62
   },
   {
+   "shape": "pizza-slice",
+   "size_mm": 70.0,
+   "time_s": 851.2,
+   "weight_g": 6.88
+  },
+  {
+   "shape": "plus-sign",
+   "size_mm": 70.0,
+   "time_s": 996.3,
+   "weight_g": 7.62
+  },
+  {
+   "shape": "popsicle",
+   "size_mm": 70.0,
+   "time_s": 816.1,
+   "weight_g": 5.61
+  },
+  {
    "shape": "pumpkin",
    "size_mm": 70.0,
    "time_s": 995.8,
    "weight_g": 7.42
+  },
+  {
+   "shape": "rainbow-arch",
+   "size_mm": 70.0,
+   "time_s": 878.0,
+   "weight_g": 6.52
   },
   {
    "shape": "rectangle",
@@ -342,6 +582,24 @@
    "size_mm": 90.0,
    "time_s": 1012.6,
    "weight_g": 8.71
+  },
+  {
+   "shape": "ribbon",
+   "size_mm": 70.0,
+   "time_s": 840.2,
+   "weight_g": 5.94
+  },
+  {
+   "shape": "rocket",
+   "size_mm": 70.0,
+   "time_s": 893.9,
+   "weight_g": 6.48
+  },
+  {
+   "shape": "round-tree",
+   "size_mm": 70.0,
+   "time_s": 818.9,
+   "weight_g": 5.9
   },
   {
    "shape": "rounded-rectangle",
@@ -366,6 +624,18 @@
    "size_mm": 90.0,
    "time_s": 1067.5,
    "weight_g": 9.85
+  },
+  {
+   "shape": "sailboat",
+   "size_mm": 70.0,
+   "time_s": 1002.0,
+   "weight_g": 8.91
+  },
+  {
+   "shape": "santa-hat",
+   "size_mm": 70.0,
+   "time_s": 948.3,
+   "weight_g": 7.62
   },
   {
    "shape": "scalloped-circle-12",
@@ -396,6 +666,12 @@
    "size_mm": 90.0,
    "time_s": 1089.5,
    "weight_g": 9.42
+  },
+  {
+   "shape": "shield",
+   "size_mm": 70.0,
+   "time_s": 835.0,
+   "weight_g": 6.64
   },
   {
    "shape": "snowman",
@@ -500,6 +776,12 @@
    "weight_g": 8.03
   },
   {
+   "shape": "t-shirt",
+   "size_mm": 70.0,
+   "time_s": 942.6,
+   "weight_g": 7.66
+  },
+  {
    "shape": "teardrop",
    "size_mm": 50.0,
    "time_s": 700.5,
@@ -518,10 +800,28 @@
    "weight_g": 6.97
   },
   {
+   "shape": "teddy-bear",
+   "size_mm": 70.0,
+   "time_s": 1070.5,
+   "weight_g": 8.17
+  },
+  {
    "shape": "triangle",
    "size_mm": 70.0,
    "time_s": 809.1,
    "weight_g": 6.46
+  },
+  {
+   "shape": "trophy",
+   "size_mm": 70.0,
+   "time_s": 1092.1,
+   "weight_g": 8.82
+  },
+  {
+   "shape": "tulip",
+   "size_mm": 70.0,
+   "time_s": 1129.7,
+   "weight_g": 9.23
   },
   {
    "shape": "turtle",
@@ -540,6 +840,24 @@
    "size_mm": 90.0,
    "time_s": 1250.5,
    "weight_g": 9.5
+  },
+  {
+   "shape": "umbrella",
+   "size_mm": 70.0,
+   "time_s": 965.6,
+   "weight_g": 7.62
+  },
+  {
+   "shape": "watermelon-slice",
+   "size_mm": 70.0,
+   "time_s": 807.3,
+   "weight_g": 5.51
+  },
+  {
+   "shape": "witch-hat",
+   "size_mm": 70.0,
+   "time_s": 876.9,
+   "weight_g": 6.69
   }
  ]
 }
