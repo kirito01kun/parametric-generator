@@ -70,7 +70,7 @@ too narrow or the vase too wide is refused with a message, like every other shap
 classic, ribbed-cylinder, twisted-tulip, amphora, slim-bottle, bud-vase, hourglass-twist,
 tapered-ribbed, fluted-column, and (v0.3) hex-tower, triangle-twist, octagon-vase, square-flutes,
 fluted-urn, ripple-column, ripple-bottle, ripple-twist, and (v0.4, drawn with the curve editor) swan-neck and ogee-urn, and (v0.5, styled part by part) banded-urn. Every preset passes `validate()` with no errors or warnings
-(checked by the tests). **None has been test-printed yet.**
+(checked by the tests). **Two vases have been test-printed and printed fine (reported 2026-12-29); the others have not.**
 
 ## Print tips
 
@@ -93,7 +93,7 @@ Volumes and widths are compared with hand calculations where there is one.
 
 ## Status and ideas
 
-Finished for now. The presets have **not been test-printed**; that is the one thing left before a preset is called sellable.
+Finished for now. Two vases have been test-printed and printed fine (2026-12-29); the other presets have **not** been, and that is the one thing left before a preset is called sellable.
 Ideas that were never built, kept here so they are not lost: `lip_radius_mm` and `lip_thickness_mm`; a `rib_profile` choice (round, sharp, sine);
 a vase-mode-friendly option that sets the wall to a multiple of the line width (today the print advice only tells you whether the shape suits vase mode);
 `drain_hole_mm`; a `foot_ring` that lifts the base slightly; a `watertight_insert` liner for real flowers; a Voronoi or cell texture; a `resolution`

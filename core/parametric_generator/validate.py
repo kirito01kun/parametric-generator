@@ -199,13 +199,21 @@ def validate(
                     f"(worst {worst:.0f}); supports or a different shape may be needed.",
                 ))
 
-    size = mesh.bounds[1] - mesh.bounds[0]
-    if any(s > limit for s, limit in zip(size, build_volume)):
-        issues.append(Issue(
-            "error", "too_big",
-            f"Size {size[0]:.1f}x{size[1]:.1f}x{size[2]:.1f} mm exceeds the safe maximum of "
-            f"{build_volume[0]:g}x{build_volume[1]:g}x{build_volume[2]:g} mm.",
-        ))
+    # One part, or several closed shells in one file (a pot and its lid, docs/decisions/0015): each must fit the box on its own,
+    # because the slicer places them separately.
+    parts = mesh.split(only_watertight=False) if mesh.body_count > 1 else [mesh]
+    for number, part in enumerate(parts, start=1):
+        size = part.bounds[1] - part.bounds[0]
+        if any(s > limit for s, limit in zip(size, build_volume)):
+            what = "Size" if len(parts) == 1 else f"Part {number} of {len(parts)} is"
+            issues.append(Issue(
+                "error", "too_big",
+                f"{what} {size[0]:.1f}x{size[1]:.1f}x{size[2]:.1f} mm and exceeds the safe maximum of "
+                f"{build_volume[0]:g}x{build_volume[1]:g}x{build_volume[2]:g} mm."
+                if len(parts) > 1 else
+                f"Size {size[0]:.1f}x{size[1]:.1f}x{size[2]:.1f} mm exceeds the safe maximum of "
+                f"{build_volume[0]:g}x{build_volume[1]:g}x{build_volume[2]:g} mm.",
+            ))
     if len(mesh.faces) > MAX_TRIANGLES:
         issues.append(Issue("warning", "too_many_triangles", f"{len(mesh.faces)} triangles is very heavy."))
     return issues

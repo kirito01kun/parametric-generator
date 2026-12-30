@@ -23,6 +23,8 @@ def test_defaults_and_presets_fit_the_safe_size(generator_id, preset):
     params = gen.Params(**values)
     limit = safe_size(volume_name_of(params))  # the print box variant the preset itself selects
     mesh = gen.build(params)
-    size = mesh.bounds[1] - mesh.bounds[0]
-    assert all(s <= m for s, m in zip(size, limit)), (size, limit)
+    # Each closed shell on its own: a pot and its lid may be wider together than the box (docs/decisions/0015).
+    for part in mesh.split(only_watertight=False) if mesh.body_count > 1 else [mesh]:
+        size = part.bounds[1] - part.bounds[0]
+        assert all(s <= m for s, m in zip(size, limit)), (size, limit)
     assert not has_errors(validate(mesh, build_volume=limit))

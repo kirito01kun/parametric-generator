@@ -9,7 +9,7 @@ decoration type is a *generator* plugin. The web UI is built from each generator
 parameter schema, so adding a generator never needs UI code.
 
 ## Current state
-Two generators exist: the **vase** (`generators/vase/`, finished) and the **cookie cutter** (`generators/cookie_cutter/`, a library of fixed shapes, built, not test-printed). The frame and snack-pot generators are paused (see the table in `README.md`).
+Three generators exist: the **vase** (`generators/vase/`, finished, two vases test-printed fine), the **cookie cutter** (`generators/cookie_cutter/`, a library of fixed shapes, built, not test-printed) and the **snack pot with lid** (`generators/snack_pot/`, a pot and a lid as two shells in one mesh, built, not test-printed). The frame generator is paused (see the table in `README.md`).
 The shared tools are built: the contract and registry, printability checks, printer profiles (`config/printers.json`), print estimates, print advice, saved designs,
 preset pictures, the views image, the API (`api/main.py`), the CLI (`cli/main.py`) and the web app (`web/`).
 There are no milestones any more (`docs/decisions/0013-docs-per-generator.md`); the "M" numbers in older notes and code comments are history.

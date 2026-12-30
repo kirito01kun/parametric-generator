@@ -1,0 +1,11 @@
+{
+  "classic-round": {},
+  "mini-trinket": {"width_mm": 42, "height_mm": 36, "taper_mm": 3, "wall_mm": 1.2, "lid_thickness_mm": 2.0, "plug_height_mm": 4, "plug_wall_mm": 1.2},
+  "tall-jar": {"width_mm": 60, "height_mm": 90, "taper_mm": 3},
+  "wide-bowl": {"width_mm": 110, "height_mm": 42, "taper_mm": 14, "plug_height_mm": 6},
+  "flared-cup": {"width_mm": 80, "height_mm": 70, "taper_mm": 18},
+  "square-tin": {"shape": "square", "width_mm": 62, "height_mm": 45, "taper_mm": 4, "corner_softness": 0.3},
+  "hex-box": {"shape": "hexagon", "width_mm": 64, "height_mm": 55, "taper_mm": 5, "corner_softness": 0.2},
+  "octagon-jar": {"shape": "octagon", "width_mm": 70, "height_mm": 70, "taper_mm": 8, "corner_softness": 0.15},
+  "tall-canister": {"build_volume": "tall", "width_mm": 80, "height_mm": 130, "taper_mm": 4}
+}

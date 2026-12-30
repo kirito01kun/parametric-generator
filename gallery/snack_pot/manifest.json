@@ -1,0 +1,15 @@
+{
+  "generator": "snack_pot",
+  "version": "0.1.0",
+  "presets": {
+    "classic-round": "e2387de2684c",
+    "mini-trinket": "1a341f213770",
+    "tall-jar": "4619faec0c98",
+    "wide-bowl": "55e0caa668ad",
+    "flared-cup": "ffe34e2c5cc3",
+    "square-tin": "d9e2b8eafd99",
+    "hex-box": "abfa6e6cb8d8",
+    "octagon-jar": "bc4a2c175e1f",
+    "tall-canister": "0c1821b000ee"
+  }
+}
