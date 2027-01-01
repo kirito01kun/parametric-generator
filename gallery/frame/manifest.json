@@ -1,0 +1,16 @@
+{
+  "generator": "frame",
+  "version": "0.1.0",
+  "presets": {
+    "photo-9x13": "63ae0161a6c3",
+    "photo-10x15": "06f1820f3307",
+    "a6": "63b04c5a50eb",
+    "square-10": "826c3be374d3",
+    "instax-mini": "80f02f5dc5d6",
+    "instax-square": "159e592f99ea",
+    "instax-wide": "657ab07189a7",
+    "chamfer-9x13": "3a0162416f2b",
+    "round-instax-square": "fb44dc71dc4d",
+    "cove-a6": "44a21d807733"
+  }
+}
